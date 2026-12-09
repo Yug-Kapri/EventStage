@@ -1,0 +1,253 @@
+================================================================================
+EVENTSTAGE — COMPLETE TECHNICAL & INTERVIEW PREPARATION GUIDE
+================================================================================
+
+Use this document to understand every single part of the codebase so you can
+confidently explain architectural choices, trace requests end-to-end, and make
+live modifications during your technical interview at Addon Shareware.
+
+--------------------------------------------------------------------------------
+1. HIGH-LEVEL ARCHITECTURE (HOW EVERYTHING CONNECTS)
+--------------------------------------------------------------------------------
+
+EventStage is a single-server full-stack TypeScript application:
+- Entry point: `server.ts`
+  - Runs an Express HTTP server on port 3000.
+  - In development (`npm run dev`), Express mounts Vite's middleware so both
+    `/api/*` endpoints and the React frontend are served from the same origin
+    (`http://localhost:3000`). This avoids CORS headaches and makes HttpOnly
+    cookies work cleanly.
+  - In production (`npm run build && npm start`), Express serves the compiled
+    static files from `dist/` and falls back to `dist/index.html` for SPA routes.
+
+Why this structure?
+- Zero CORS complexity between frontend and backend.
+- Clean separation of concerns across 4 backend modules:
+  1. `server/db.ts`         -> SQLite connection, schema creation, default builders, seeding
+  2. `server/auth.ts`       -> JWT signing/verification, HttpOnly cookie helpers, CSRF guard
+  3. `server/validation.ts` -> URL safety, email/phone regex, dynamic form validator, CSV sanitizer
+  4. `server/mailer.ts`     -> Nodemailer SMTP + Sandbox email outbox logger
+  5. `server.ts`            -> All REST API routes + Multer file uploads + Vite/static serving
+
+And on the frontend (`src/`):
+- `src/types.ts`            -> Shared TypeScript interfaces used by BOTH backend & frontend
+- `src/lib/api.ts`          -> Wrapper around `fetch` that adds `X-Requested-With: EventStage`
+                               and converts HTTP errors into typed `ApiError` objects
+- `src/App.tsx`             -> History API SPA router (`/`, `/login`, `/signup`, `/dashboard`,
+                               `/events/new`, `/events/:id/manage`, `/event/:slug`,
+                               `/ticket/:registrationCode`, `/admin`)
+- `src/components/*`        -> Modular UI components for each module
+
+--------------------------------------------------------------------------------
+2. DATABASE DESIGN (`server/db.ts`) — WHY SQLITE & HOW TABLES RELATE
+--------------------------------------------------------------------------------
+
+If an interviewer asks: "Why did you choose SQLite (`better-sqlite3`) over MongoDB?"
+Answer:
+"Event registration requires strict relational integrity and atomic concurrency
+control. When two visitors try to claim the last remaining seat at the exact
+same millisecond, a document store without transactions can oversell capacity.
+With SQLite in WAL mode and foreign keys enabled, I wrap capacity checks and
+seat increments inside an ACID transaction (`db.transaction()`), guaranteeing
+zero overselling. Also, all queries use parameterized prepared statements
+(`?` placeholders), preventing SQL injection, and the schema maps 1:1 to
+PostgreSQL if we scale horizontally later."
+
+Table-by-table breakdown:
+1. `organizations`: Stores registered organizer accounts (`id`, `name`, `email`,
+   `phone`, `password_hash`, `logo_url`, `description`, `is_active`).
+   `is_active` lets the Platform Admin deactivate an org without deleting history.
+
+2. `admins`: Stores platform administrator accounts (`id`, `email`, `name`,
+   `password_hash`). Completely separate from `organizations` so roles cannot
+   be confused.
+
+3. `events`: Belongs to an organization via `organization_id REFERENCES organizations(id) ON DELETE CASCADE`.
+   Stores core event metadata (`slug`, `name`, `description`, `category`,
+   `event_date`, `start_time`, `end_time`, `mode`, `venue`, `online_link`,
+   `banner_url`, `logo_url`, `gallery_urls_json`, `promo_video_url`,
+   `max_capacity`, `registration_start`, `registration_end`, `status`, `takedown_reason`).
+   `slug` has a `UNIQUE` index for clean public URLs like `/event/techfest-2027`.
+
+4. `landing_pages`: 1-to-1 with `events` (`event_id` is both PK and FK).
+   Stores `template_id` (`editorial-summit`, `modern-grid`, `minimal-spotlight`),
+   `theme_json` (colors, fonts, button style), `hero_json` (headline, subheadline,
+   ctaText, highlights), and `sections_json` (an ordered JSON array of modular
+   sections: about, schedule, speakers, sponsors, venue, faqs, contact).
+   *Interview talking point*: Why store `sections_json` as JSON instead of 7
+   separate tables? Because landing page sections are strictly owned by one
+   landing page, reordered frequently via drag-and-drop, and always loaded/saved
+   together as a single document. Using JSON inside a relational row gives us
+   atomic saves and flexible section schemas without 7 expensive JOINs.
+
+5. `form_fields`: 1-to-N with `events`.
+   Each row defines one dynamic registration field: `label`, `field_key`,
+   `field_type` (one of 10 types), `placeholder`, `required`, `options_json`,
+   `validation_json` (`minLength`, `maxLength`, `min`, `max`), and `sort_order`.
+
+6. `ticket_categories`: 1-to-N with `events`.
+   Stores `name` (e.g., General Pass, Student Pass, VIP), `description`,
+   `quantity`, and `registered_count`. Having `registered_count` on the category
+   row lets us run an atomic conditional update:
+   `UPDATE ticket_categories SET registered_count = registered_count + 1 WHERE id = ? AND registered_count < quantity`
+
+7. `registrations`: 1-to-N with `events` and `ticket_categories`.
+   Stores `registration_code` (unique readable ID like `EVT-2027-4A91BC`),
+   `participant_name`, `participant_email`, `participant_phone`,
+   `responses_json` (all dynamic form answers), and `qr_data_url` (generated PNG QR).
+
+8. `email_logs`: Tracks every confirmation email sent via Nodemailer (`delivery_mode`:
+   `smtp` or `sandbox`, `status`, `subject`, `body_html`).
+
+--------------------------------------------------------------------------------
+3. SECURITY & ACCESS CONTROL (`server/auth.ts`, `server/validation.ts`, `server.ts`)
+--------------------------------------------------------------------------------
+
+This is heavily weighted in the grading rubric (10 pts + interview questions):
+
+1. Password Hashing (`bcryptjs`):
+   - Never store plaintext passwords. On signup (`/api/auth/org/signup`) and
+     admin claim (`/api/admin/claim`), passwords are hashed with `bcrypt.hashSync(password, 10)`
+     (cost factor 10, automatic per-user salt).
+   - On login, `bcrypt.compareSync(input, row.password_hash)` verifies the password
+     in constant time.
+
+2. Authentication & Session Cookies (`server/auth.ts`):
+   - Signed JWTs (`jsonwebtoken`, 7-day expiry) contain `{ role, id, email, name }`.
+   - Stored ONLY in an `HttpOnly` cookie (`eventstage_token`), NEVER in `localStorage`
+     or `sessionStorage` (protecting against XSS token theft).
+   - On HTTPS/proxied environments (like AI Studio or Render/Vercel), the cookie
+     sets `Secure; SameSite=None; Partitioned`. On local `http://localhost:3000`,
+     it sets `HttpOnly; SameSite=Lax` so local testing works out of the box.
+
+3. CSRF Protection (`verifyCsrfHeader` in `server/auth.ts`):
+   - Every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) under `/api/*`
+     must include the custom header `X-Requested-With: EventStage` (automatically
+     added by `apiFetch` in `src/lib/api.ts`) OR match the request `Origin` to `Host`.
+     Cross-site HTML forms cannot forge custom headers.
+
+4. Server-Side Multi-Tenant Access Control (IDOR Prevention):
+   - Every organization management endpoint runs:
+     a) `requireAuth('org')` -> verifies valid JWT with `role === 'org'`.
+     b) `requireActiveOrg(req, res)` -> re-queries `organizations` in SQLite to
+        ensure the org wasn't deactivated by an Admin after login.
+     c) `getOwnedEventOr404(eventId, org.id)` -> queries `WHERE id = ? AND organization_id = ?`.
+   - Even if Organization B guesses Organization A's `eventId` and calls
+     `GET /api/events/<orgA-event-id>` or `DELETE /api/events/<orgA-event-id>`
+     via `curl` or Postman, the server returns `404 Event not found or access denied`.
+
+5. File Upload Security (`server.ts`):
+   - `multer` checks both file extension (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.pdf`)
+     and MIME type, caps file size at 5 MB, and renames every file to a random UUID
+     so user-controlled filenames cannot overwrite files or inject paths.
+   - `/uploads/:filename` uses `path.basename` + `resolved.startsWith(uploadsDir + path.sep)`
+     to prevent directory traversal (`../`), plus `X-Content-Type-Options: nosniff`.
+
+6. CSV Injection Protection (`escapeCsvCell` in `server/validation.ts`):
+   - When exporting participants to CSV, cells starting with `=`, `+`, `-`, `@`,
+     tab, or CR are prefixed with a single quote `'` so Excel/Google Sheets cannot
+     execute formulas injected via a participant's name or text field!
+
+7. URL & XSS Protection (`isSafeUrl` in `server/validation.ts`):
+   - All user-supplied URLs (logos, banners, speaker photos, video links) are
+     checked with `isSafeUrl()` to allow only `http:`, `https:`, `/uploads/`, or
+     `/src/assets/` and block `javascript:` or `data:` script URLs.
+   - React renders all user input via JSX text bindings (never `dangerouslySetInnerHTML`).
+
+--------------------------------------------------------------------------------
+4. KEY WORKFLOWS EXPLAINED LINE-BY-LINE
+--------------------------------------------------------------------------------
+
+A. LANDING PAGE BUILDER (`src/components/LandingPageBuilder.tsx` + `EventLandingRenderer.tsx`)
+- Why a shared `EventLandingRenderer` component?
+  - Both the live split preview inside `LandingPageBuilder` and the real public
+    page `/event/:slug` (`PublicEventPage.tsx`) render the EXACT same component.
+    What the organizer sees in preview is 100% pixel-identical to what visitors see.
+- How drag-and-drop reordering works:
+  - Each section card in the left sidebar has `draggable`, `onDragStart={() => setDraggedIndex(idx)}`,
+    `onDragOver={(e) => e.preventDefault()}`, and `onDrop={() => handleDrop(idx)}`.
+  - `handleDrop` splices the dragged section out of `config.sections` and inserts it
+    at `targetIndex`. Up/Down arrow buttons remain alongside drag-and-drop for
+    keyboard and mobile accessibility.
+- How 3 templates work:
+  - `editorial-summit`: 2-column split hero + stacked full-width sections + bottom registration form.
+  - `modern-grid`: 12-column desktop body placing sections on the left (`col-span-7`)
+    and a sticky registration card on the right (`col-span-5`).
+  - `minimal-spotlight`: Centered typographic header + centered banner + clean single-column flow.
+
+B. DYNAMIC REGISTRATION FORM BUILDER & DUAL VALIDATION
+- Organizer creates fields in `FormBuilder.tsx` and saves via `PUT /api/events/:id/form-fields`.
+- On the public event page (`EventLandingRenderer.tsx`), the component loops over
+  `formFields` sorted by `sortOrder` and renders the matching HTML input (`textarea`,
+  `select`, `radio`, `checkbox`, `date`, `file`, `number`, `email`, `tel`, `text`).
+- Client-side validation runs before submitting (`validateClient()`).
+- Server-side validation runs AGAIN inside `POST /api/public/events/:slug/register`
+  using `validateDynamicSubmission(formFields, responses)` in `server/validation.ts`.
+  Even if someone bypasses the browser UI and sends a raw `curl` POST request with
+  missing required fields, bad email, invalid dropdown option, or out-of-range number,
+  the server rejects it with HTTP `400` and per-field errors (`fieldErrors`).
+
+C. ATOMIC TICKET RESERVATION & QR PASS GENERATION (`POST /api/public/events/:slug/register`)
+1. Server checks event status (`published`), `registrationStart <= now <= registrationEnd`.
+2. Validates all dynamic form fields.
+3. Generates unique registration code (`EVT-YYYY-HEX6`) and QR code PNG Data URL via `QRCode.toDataURL`.
+4. Runs `db.transaction(...)`:
+   - Checks total registrations < `event.maxCapacity`.
+   - Runs `UPDATE ticket_categories SET registered_count = registered_count + 1 WHERE id = ? AND event_id = ? AND registered_count < quantity`.
+   - If `changes !== 1`, throws `CATEGORY_FULL`, rolling back the transaction and returning HTTP `409 Conflict`.
+   - Otherwise inserts into `registrations`.
+5. Calls `sendRegistrationConfirmationEmail()` (`server/mailer.ts`), which sends via
+   SMTP if configured or records the compiled message in `email_logs`.
+6. Redirects visitor to `/ticket/:registrationCode`, where they can download the
+   QR PNG or print/save the ticket pass to PDF.
+
+D. PLATFORM ADMIN PANEL (`src/components/AdminPanel.tsx`)
+- Checks `/api/admin/status` on load.
+- If no `ADMIN_EMAIL`/`ADMIN_PASSWORD` env vars exist and `admins` table is empty,
+  shows a one-time **Claim Platform Admin Account** form (`POST /api/admin/claim`).
+  Once one admin exists, `/api/admin/claim` locks itself (`409 Conflict`) and only
+  `/api/auth/admin/login` is accepted.
+- Admin can view platform-wide totals, activate/deactivate any organization, and
+  take down/restore inappropriate events with a stored reason.
+
+--------------------------------------------------------------------------------
+5. COMMON LIVE-CODING INTERVIEW QUESTIONS & HOW TO ANSWER/MODIFY
+--------------------------------------------------------------------------------
+
+Q1: "Show me how you prevent Organization A from editing Organization B's event."
+-> Open `server.ts` and point to `requireActiveOrg()` and `getOwnedEventOr404(eventId, org.id)`.
+   Show that the SQL query literally filters `WHERE e.id = ? AND e.organization_id = ?`
+   using `req.auth.id` from the verified JWT cookie—not a user-supplied `organizationId`
+   from `req.body`.
+
+Q2: "What happens if two people register for the last remaining VIP ticket at the same time?"
+-> Open `server.ts` (`POST /api/public/events/:slug/register`) and show `reserveTx = db.transaction(...)`.
+   SQLite locks writes during a transaction, and the `UPDATE` includes
+   `AND registered_count < quantity`. Only one request gets `changes === 1`; the second
+   gets `changes === 0` and receives a clean `409` error.
+
+Q3: "Can you add a new field type (e.g., URL link) to the Dynamic Form Builder live?"
+-> Show how easy it is in 4 steps:
+   1. Add `'url'` to `FormFieldType` in `src/types.ts`.
+   2. Add `'url'` to the `CHECK` constraint in `server/db.ts` and `allowedTypes` in `server.ts`.
+   3. Add a URL validation branch in `validateDynamicSubmission()` in `server/validation.ts`
+      using `isSafeUrl()`.
+   4. Add `{value: 'url', label: 'Website URL'}` to `FIELD_TYPES` in `FormBuilder.tsx`
+      and `<input type="url" ... />` in `EventLandingRenderer.tsx`.
+
+Q4: "Can you prevent the same email from registering twice for the same event?"
+-> Right inside `reserveTx` in `server.ts`, add:
+   `const dup = db.prepare('SELECT id FROM registrations WHERE event_id = ? AND LOWER(participant_email) = LOWER(?)').get(event.id, participantEmail);`
+   If `dup` exists, return `409 Conflict` ("This email is already registered for this event.").
+   (You can even add a `UNIQUE(event_id, participant_email)` index in SQLite!)
+
+Q5: "Why did you store `responses_json` as JSON instead of an EAV (Entity-Attribute-Value) table?"
+-> An EAV table requires multi-row inserts per registration and complex pivot queries
+   when exporting to CSV or displaying the participant table. Storing `responses_json`
+   keeps each registration in one fast row, supports arbitrary schema-less dynamic
+   fields cleanly, and still allows fast SQL searching on indexed core columns
+   (`participant_name`, `participant_email`, `participant_phone`, `registration_code`).
+
+================================================================================
+Good luck with your interview! You built a complete, clean, production-grade app.
+================================================================================
