@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --es-navy: #0b1528;
+    --es-royal: #1d4ed8;
+    --es-indigo: #4338ca;
+    --es-bg: #f8fafc;
+  }
+
   body {
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-    background-color: #F8F9FB;
-    color: #0F172A;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -29,6 +37,6 @@
     display: none !important;
   }
   body {
-    background: #FFFFFF !important;
+    background: #ffffff !important;
   }
 }

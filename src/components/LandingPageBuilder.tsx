@@ -5,15 +5,20 @@ import {
   Eye,
   EyeOff,
   GripVertical,
+  Layout,
   Monitor,
+  Palette,
   Plus,
+  Send,
   Smartphone,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
 import {apiFetch, uploadFile} from '../lib/api';
 import type {
   EventRecord,
+  EventStatus,
   FormField,
   LandingPageConfig,
   LandingSection,
@@ -30,6 +35,7 @@ interface LandingPageBuilderProps {
   ticketCategories: TicketCategory[];
   onSaved: (updated: LandingPageConfig) => void;
   onEventUpdated?: (updated: EventRecord) => void;
+  onStatusChange?: (status: EventStatus) => Promise<void>;
 }
 
 const SECTION_CATALOG: {type: LandingSectionType; label: string}[] = [
@@ -42,6 +48,8 @@ const SECTION_CATALOG: {type: LandingSectionType; label: string}[] = [
   {type: 'contact', label: 'Contact Information'},
 ];
 
+const COLOR_SWATCHES = ['#0B1528', '#1D4ED8', '#4338CA', '#0F766E', '#B45309', '#BE123C'];
+
 export function LandingPageBuilder({
   event,
   initialLandingPage,
@@ -49,24 +57,30 @@ export function LandingPageBuilder({
   ticketCategories,
   onSaved,
   onEventUpdated,
+  onStatusChange,
 }: LandingPageBuilderProps) {
   const [config, setConfig] = useState<LandingPageConfig>(initialLandingPage);
   const [bannerUrl, setBannerUrl] = useState(event.bannerUrl);
-  const [selectedSectionId, setSelectedSectionId] = useState<string>(
-    initialLandingPage.sections[0]?.id || ''
-  );
+  const [selectionTarget, setSelectionTarget] = useState<'hero' | string>('hero');
+  const [inspectorTab, setInspectorTab] = useState<'content' | 'theme'>('content');
   const [builderMode, setBuilderMode] = useState<'edit' | 'full-preview'>('edit');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
   const previewEvent: EventRecord = {...event, bannerUrl};
+  const activeSection =
+    selectionTarget !== 'hero'
+      ? config.sections.find((s) => s.id === selectionTarget) || null
+      : null;
 
-  async function saveLandingPage() {
-    setSaving(true);
+  async function saveLandingPage(targetStatus?: EventStatus) {
+    if (targetStatus) setPublishing(true);
+    else setSaving(true);
     setNotice('');
     setError('');
     try {
@@ -93,11 +107,18 @@ export function LandingPageBuilder({
       if (eventRes && onEventUpdated) {
         onEventUpdated(eventRes.event);
       }
-      setNotice('Landing page saved.');
+
+      if (targetStatus && onStatusChange && event.status !== targetStatus) {
+        await onStatusChange(targetStatus);
+        setNotice(targetStatus === 'published' ? 'Landing page saved and published!' : 'Saved as draft.');
+      } else {
+        setNotice('Landing page changes saved.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save landing page.');
     } finally {
       setSaving(false);
+      setPublishing(false);
     }
   }
 
@@ -160,13 +181,14 @@ export function LandingPageBuilder({
                     : {email: event.contactEmail, phone: event.contactPhone, hours: 'Mon–Fri, 9:00 AM – 6:00 PM'},
     };
     setConfig((prev) => ({...prev, sections: [...prev.sections, newSection]}));
-    setSelectedSectionId(id);
+    setSelectionTarget(id);
+    setInspectorTab('content');
   }
 
   function removeSection(id: string) {
     setConfig((prev) => {
       const next = prev.sections.filter((s) => s.id !== id);
-      if (selectedSectionId === id) setSelectedSectionId(next[0]?.id || '');
+      if (selectionTarget === id) setSelectionTarget(next[0]?.id || 'hero');
       return {...prev, sections: next};
     });
   }
@@ -196,41 +218,39 @@ export function LandingPageBuilder({
     }
   }
 
-  const activeSection = config.sections.find((s) => s.id === selectedSectionId);
-
   return (
     <div className="space-y-4">
-      {/* Builder Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-3.5">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1">
+      {/* Studio Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 sm:px-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setBuilderMode('edit')}
-              className={`rounded px-2.5 sm:px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                builderMode === 'edit' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                builderMode === 'edit' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-600'
               }`}
             >
-              Builder &amp; Preview
+              3-Column Studio
             </button>
             <button
               type="button"
               onClick={() => setBuilderMode('full-preview')}
-              className={`rounded px-2.5 sm:px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                builderMode === 'full-preview' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                builderMode === 'full-preview' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-600'
               }`}
             >
               Full Preview
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 rounded-md bg-slate-100 p-1">
+          <div className="hidden sm:flex items-center gap-1 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setPreviewDevice('desktop')}
               title="Desktop preview"
-              className={`rounded p-1.5 cursor-pointer ${
-                previewDevice === 'desktop' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              className={`rounded-lg p-1.5 cursor-pointer ${
+                previewDevice === 'desktop' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-500'
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
@@ -239,8 +259,8 @@ export function LandingPageBuilder({
               type="button"
               onClick={() => setPreviewDevice('mobile')}
               title="Mobile preview"
-              className={`rounded p-1.5 cursor-pointer ${
-                previewDevice === 'mobile' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              className={`rounded-lg p-1.5 cursor-pointer ${
+                previewDevice === 'mobile' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-500'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -248,22 +268,46 @@ export function LandingPageBuilder({
           </div>
         </div>
 
-        <div className="flex w-full sm:w-auto flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          {notice && <span className="text-xs font-medium text-emerald-700">{notice}</span>}
-          {error && <span className="text-xs font-medium text-red-600">{error}</span>}
+        <div className="flex w-full sm:w-auto flex-wrap items-center justify-end gap-2.5">
+          {notice && <span className="text-xs font-semibold text-emerald-700">{notice}</span>}
+          {error && <span className="text-xs font-semibold text-red-600">{error}</span>}
+
+          {onStatusChange && event.status === 'published' ? (
+            <button
+              type="button"
+              onClick={() => saveLandingPage('draft')}
+              disabled={saving || publishing || uploadingBanner}
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+            >
+              Save as Draft
+            </button>
+          ) : null}
+
           <button
             type="button"
-            onClick={saveLandingPage}
-            disabled={saving || uploadingBanner}
-            className="w-full sm:w-auto rounded-md bg-[#1E40AF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-60 cursor-pointer"
+            onClick={() => saveLandingPage()}
+            disabled={saving || publishing || uploadingBanner}
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0B1528] hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
           >
-            {saving ? 'Saving...' : 'Save Landing Page'}
+            {saving ? 'Saving...' : 'Save Changes'}
           </button>
+
+          {onStatusChange && event.status !== 'published' && (
+            <button
+              type="button"
+              onClick={() => saveLandingPage('published')}
+              disabled={saving || publishing || uploadingBanner}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {publishing ? 'Publishing...' : 'Save & Publish'}
+            </button>
+          )}
         </div>
       </div>
 
       {builderMode === 'full-preview' ? (
-        <div className="overflow-hidden rounded-lg border border-slate-300 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           <div className={previewDevice === 'mobile' ? 'mx-auto max-w-[400px] border-x border-slate-200' : ''}>
             <EventLandingRenderer
               event={previewEvent}
@@ -276,351 +320,461 @@ export function LandingPageBuilder({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
-          {/* Left Editor Controls */}
-          <div className="space-y-5 xl:col-span-5">
-            {/* Template & Theme */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
-              <h3 className="font-display text-sm font-bold text-slate-900">01. Template &amp; Appearance</h3>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-600">Layout Template</label>
-                <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {[
-                    {id: 'editorial-summit', label: 'Editorial', desc: 'Split hero + full sections'},
-                    {id: 'modern-grid', label: 'Modern Grid', desc: 'Sticky form sidebar'},
-                    {id: 'minimal-spotlight', label: 'Minimal', desc: 'Centered spotlight'},
-                  ].map((tpl) => (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() =>
-                        setConfig((prev) => ({...prev, templateId: tpl.id as LandingTemplateId}))
-                      }
-                      className={`rounded-md border p-2 text-left cursor-pointer ${
-                        config.templateId === tpl.id
-                          ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="text-xs font-semibold">{tpl.label}</div>
-                      <div className="mt-0.5 text-[10px] opacity-75">{tpl.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div>
-                  <label className="block text-[11px] text-slate-500">Primary</label>
-                  <input
-                    type="color"
-                    value={config.theme.primaryColor}
-                    onChange={(e) =>
-                      setConfig((p) => ({...p, theme: {...p.theme, primaryColor: e.target.value}}))
-                    }
-                    className="mt-1 h-8 w-full cursor-pointer rounded border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-500">Accent CTA</label>
-                  <input
-                    type="color"
-                    value={config.theme.accentColor}
-                    onChange={(e) =>
-                      setConfig((p) => ({...p, theme: {...p.theme, accentColor: e.target.value}}))
-                    }
-                    className="mt-1 h-8 w-full cursor-pointer rounded border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-500">Background</label>
-                  <input
-                    type="color"
-                    value={config.theme.backgroundColor}
-                    onChange={(e) =>
-                      setConfig((p) => ({...p, theme: {...p.theme, backgroundColor: e.target.value}}))
-                    }
-                    className="mt-1 h-8 w-full cursor-pointer rounded border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-500">Text</label>
-                  <input
-                    type="color"
-                    value={config.theme.textColor}
-                    onChange={(e) =>
-                      setConfig((p) => ({...p, theme: {...p.theme, textColor: e.target.value}}))
-                    }
-                    className="mt-1 h-8 w-full cursor-pointer rounded border border-slate-200"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-2">
-                <div>
-                  <label className="block text-[11px] text-slate-500">Heading Font</label>
-                  <select
-                    value={config.theme.headingFont}
-                    onChange={(e) =>
-                      setConfig((p) => ({
-                        ...p,
-                        theme: {...p.theme, headingFont: e.target.value as LandingPageConfig['theme']['headingFont']},
-                      }))
-                    }
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
-                  >
-                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                    <option value="Fraunces">Fraunces Serif</option>
-                    <option value="DM Sans">DM Sans</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-500">Body Font</label>
-                  <select
-                    value={config.theme.bodyFont}
-                    onChange={(e) =>
-                      setConfig((p) => ({
-                        ...p,
-                        theme: {...p.theme, bodyFont: e.target.value as LandingPageConfig['theme']['bodyFont']},
-                      }))
-                    }
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
-                  >
-                    <option value="DM Sans">DM Sans</option>
-                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] text-slate-500">Button Style</label>
-                  <select
-                    value={config.theme.buttonStyle}
-                    onChange={(e) =>
-                      setConfig((p) => ({
-                        ...p,
-                        theme: {...p.theme, buttonStyle: e.target.value as 'rounded' | 'sharp'},
-                      }))
-                    }
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
-                  >
-                    <option value="rounded">Rounded</option>
-                    <option value="sharp">Sharp</option>
-                  </select>
-                </div>
-              </div>
+        /* Three-Column Studio Workspace: Left Sections (3) | Center Live Preview (6) | Right Customization (3) */
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
+          {/* COLUMN 1: Left Sidebar — Manage Page Sections */}
+          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-500">
+                Page Sections
+              </h3>
+              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                {config.sections.length + 1} blocks
+              </span>
             </div>
 
-            {/* Hero, Banner & Highlights */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-              <h3 className="font-display text-sm font-bold text-slate-900">02. Hero Banner, Heading &amp; Highlights</h3>
-              <div>
-                <label className="block text-xs font-medium text-slate-600">Hero Banner Image</label>
-                <div className="mt-1 flex flex-col sm:flex-row sm:items-center gap-2">
-                  <input
-                    type="text"
-                    value={bannerUrl}
-                    onChange={(e) => setBannerUrl(e.target.value)}
-                    placeholder="Banner image URL"
-                    className="w-full min-w-0 flex-1 rounded-md border border-slate-300 px-2.5 py-2 sm:py-1.5 text-xs"
-                  />
-                  <label className="inline-flex justify-center items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 sm:py-1.5 text-xs font-medium cursor-pointer shrink-0">
-                    <Upload className="h-3.5 w-3.5" />
-                    {uploadingBanner ? 'Uploading...' : 'Upload'}
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
-                      className="hidden"
-                      onChange={(e) => handleBannerUpload(e.target.files?.[0])}
-                    />
-                  </label>
-                </div>
-              </div>
+            {/* Hero Banner Selector */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectionTarget('hero');
+                setInspectorTab('content');
+              }}
+              className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                selectionTarget === 'hero' && inspectorTab === 'content'
+                  ? 'border-[#1D4ED8] bg-blue-50/70 text-[#1D4ED8]'
+                  : 'border-slate-200 bg-slate-50/60 text-[#0B1528] hover:bg-slate-50'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                Hero Banner &amp; CTA
+              </span>
+              <span className="text-[10px] font-medium opacity-75">Pinned</span>
+            </button>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-600">Headline</label>
-                <input
-                  type="text"
-                  value={config.hero.headline}
-                  onChange={(e) =>
-                    setConfig((p) => ({...p, hero: {...p.hero, headline: e.target.value}}))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600">Subheadline</label>
-                <textarea
-                  rows={2}
-                  value={config.hero.subheadline}
-                  onChange={(e) =>
-                    setConfig((p) => ({...p, hero: {...p.hero, subheadline: e.target.value}}))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600">CTA Button Text</label>
-                <input
-                  type="text"
-                  value={config.hero.ctaText}
-                  onChange={(e) =>
-                    setConfig((p) => ({...p, hero: {...p.hero, ctaText: e.target.value}}))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-medium text-slate-600">Event Highlights</label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setConfig((p) => ({
-                        ...p,
-                        hero: {...p.hero, highlights: [...p.hero.highlights, 'New highlight point']},
-                      }))
-                    }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer"
-                  >
-                    <Plus className="h-3 w-3" /> Add
-                  </button>
-                </div>
-                <div className="mt-1.5 space-y-2">
-                  {config.hero.highlights.map((hl, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={hl}
-                        onChange={(e) =>
-                          setConfig((p) => ({
-                            ...p,
-                            hero: {
-                              ...p.hero,
-                              highlights: p.hero.highlights.map((item, i) =>
-                                i === idx ? e.target.value : item
-                              ),
-                            },
-                          }))
-                        }
-                        className="flex-1 rounded border border-slate-300 px-2.5 py-1 text-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfig((p) => ({
-                            ...p,
-                            hero: {
-                              ...p.hero,
-                              highlights: p.hero.highlights.filter((_, i) => i !== idx),
-                            },
-                          }))
-                        }
-                        className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Sections Order & Drag-and-Drop */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-sm font-bold text-slate-900">
-                  03. Sections (Drag or Arrow to Reorder)
-                </h3>
-                <select
-                  defaultValue=""
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      addSection(e.target.value as LandingSectionType);
-                      e.target.value = '';
-                    }
-                  }}
-                  className="w-full sm:w-auto rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700"
-                >
-                  <option value="">+ Add Section</option>
-                  {SECTION_CATALOG.map((cat) => (
-                    <option key={cat.type} value={cat.type}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                {config.sections.map((sec, idx) => (
+            {/* Draggable Sections Stack */}
+            <div className="space-y-1.5">
+              {config.sections.map((sec, idx) => {
+                const isSelected = selectionTarget === sec.id && inspectorTab === 'content';
+                return (
                   <div
                     key={sec.id}
                     draggable
                     onDragStart={() => setDraggedIndex(idx)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => handleDrop(idx)}
-                    onClick={() => setSelectedSectionId(sec.id)}
-                    className={`flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs transition-colors cursor-pointer ${
-                      selectedSectionId === sec.id
-                        ? 'border-[#1E40AF] bg-blue-50/60'
+                    onClick={() => {
+                      setSelectionTarget(sec.id);
+                      setInspectorTab('content');
+                    }}
+                    className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#1D4ED8] bg-blue-50/70 text-[#0B1528]'
                         : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
-                      <span className="truncate font-semibold text-slate-800">{sec.title}</span>
+                      <span className={`truncate font-semibold ${!sec.visible ? 'line-through opacity-50' : ''}`}>
+                        {sec.title}
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-0.5 sm:gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => moveSection(idx, -1)}
                         disabled={idx === 0}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                        className="p-1 text-slate-400 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
                         title="Move up"
                       >
-                        <ArrowUp className="h-3.5 w-3.5" />
+                        <ArrowUp className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
                         onClick={() => moveSection(idx, 1)}
                         disabled={idx === config.sections.length - 1}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                        className="p-1 text-slate-400 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
                         title="Move down"
                       >
-                        <ArrowDown className="h-3.5 w-3.5" />
+                        <ArrowDown className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          updateSection(sec.id, (s) => ({...s, visible: !s.visible}))
-                        }
-                        className="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+                        onClick={() => updateSection(sec.id, (s) => ({...s, visible: !s.visible}))}
+                        className="p-1 text-slate-400 hover:text-slate-900 cursor-pointer"
                         title={sec.visible ? 'Hide section' : 'Show section'}
                       >
-                        {sec.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                        {sec.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
                       </button>
                       <button
                         type="button"
                         onClick={() => removeSection(sec.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                        className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
                         title="Remove section"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            {/* Active Section Content Editor */}
-            {activeSection && (
-              <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-display text-sm font-bold text-slate-900">
-                    Edit: {activeSection.title}
-                  </h3>
-                  <span className="font-mono text-[11px] text-slate-400">{activeSection.type}</span>
+            {/* Add Section Menu */}
+            <div className="border-t border-slate-100 pt-3">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">
+                Add New Section
+              </label>
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  if (e.target.value) {
+                    addSection(e.target.value as LandingSectionType);
+                    e.target.value = '';
+                  }
+                }}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0B1528] focus:border-[#1D4ED8] focus:outline-none cursor-pointer"
+              >
+                <option value="">+ Choose section block...</option>
+                {SECTION_CATALOG.map((cat) => (
+                  <option key={cat.type} value={cat.type}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </aside>
+
+          {/* COLUMN 2: Center Live Event Page Canvas */}
+          <div className="xl:col-span-6">
+            <div className="xl:sticky xl:top-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 text-xs text-slate-600">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono truncate text-[11px] text-slate-500">/event/{event.slug}</span>
+                </div>
+                <span className="shrink-0 font-semibold text-[#1D4ED8]">Live Preview</span>
+              </div>
+              <div className="xl:max-h-[78vh] xl:overflow-y-auto">
+                <div className={previewDevice === 'mobile' ? 'mx-auto max-w-[390px] border-x border-slate-200' : ''}>
+                  <EventLandingRenderer
+                    event={previewEvent}
+                    landingPage={config}
+                    formFields={formFields}
+                    ticketCategories={ticketCategories}
+                    registrationState={{isOpen: true, closedReason: ''}}
+                    isPreview
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* COLUMN 3: Right Sidebar — Section & Theme Customization */}
+          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3">
+            {/* Inspector Mode Switch */}
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+              <button
+                type="button"
+                onClick={() => setInspectorTab('content')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold cursor-pointer ${
+                  inspectorTab === 'content' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                <Layout className="h-3.5 w-3.5" />
+                Customize
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab('theme')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold cursor-pointer ${
+                  inspectorTab === 'theme' ? 'bg-white text-[#0B1528] shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                <Palette className="h-3.5 w-3.5" />
+                Theme
+              </button>
+            </div>
+
+            {inspectorTab === 'theme' ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">Page Template</label>
+                  <div className="mt-2 space-y-2">
+                    {[
+                      {id: 'editorial-summit', label: 'Editorial Summit', desc: 'Split hero + full-width sections'},
+                      {id: 'modern-grid', label: 'Modern Grid', desc: 'Sticky form sidebar layout'},
+                      {id: 'minimal-spotlight', label: 'Minimal Spotlight', desc: 'Centered focus layout'},
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({...prev, templateId: tpl.id as LandingTemplateId}))
+                        }
+                        className={`w-full rounded-xl border p-2.5 text-left transition-colors cursor-pointer ${
+                          config.templateId === tpl.id
+                            ? 'border-[#1D4ED8] bg-blue-50/70 text-[#1D4ED8]'
+                            : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{tpl.label}</div>
+                        <div className="mt-0.5 text-[11px] opacity-80">{tpl.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-3">
+                  <label className="block text-xs font-semibold text-slate-700">Primary Brand Swatches</label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {COLOR_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() =>
+                          setConfig((p) => ({
+                            ...p,
+                            theme: {...p.theme, primaryColor: hex, accentColor: hex},
+                          }))
+                        }
+                        className={`h-6 w-6 rounded-full border cursor-pointer transition-transform ${
+                          config.theme.primaryColor.toLowerCase() === hex.toLowerCase()
+                            ? 'ring-2 ring-[#1D4ED8] ring-offset-2 scale-105'
+                            : 'border-slate-200'
+                        }`}
+                        style={{backgroundColor: hex}}
+                        title={`Set primary color ${hex}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Primary</label>
+                    <input
+                      type="color"
+                      value={config.theme.primaryColor}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, theme: {...p.theme, primaryColor: e.target.value}}))
+                      }
+                      className="mt-1 h-8 w-full cursor-pointer rounded-lg border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Accent CTA</label>
+                    <input
+                      type="color"
+                      value={config.theme.accentColor}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, theme: {...p.theme, accentColor: e.target.value}}))
+                      }
+                      className="mt-1 h-8 w-full cursor-pointer rounded-lg border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Background</label>
+                    <input
+                      type="color"
+                      value={config.theme.backgroundColor}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, theme: {...p.theme, backgroundColor: e.target.value}}))
+                      }
+                      className="mt-1 h-8 w-full cursor-pointer rounded-lg border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Text</label>
+                    <input
+                      type="color"
+                      value={config.theme.textColor}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, theme: {...p.theme, textColor: e.target.value}}))
+                      }
+                      className="mt-1 h-8 w-full cursor-pointer rounded-lg border border-slate-200"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 border-t border-slate-100 pt-3">
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Heading Font</label>
+                    <select
+                      value={config.theme.headingFont}
+                      onChange={(e) =>
+                        setConfig((p) => ({
+                          ...p,
+                          theme: {...p.theme, headingFont: e.target.value as LandingPageConfig['theme']['headingFont']},
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                      <option value="Fraunces">Fraunces Serif</option>
+                      <option value="DM Sans">DM Sans</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Body Font</label>
+                    <select
+                      value={config.theme.bodyFont}
+                      onChange={(e) =>
+                        setConfig((p) => ({
+                          ...p,
+                          theme: {...p.theme, bodyFont: e.target.value as LandingPageConfig['theme']['bodyFont']},
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="DM Sans">DM Sans</option>
+                      <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500">Button Style</label>
+                    <select
+                      value={config.theme.buttonStyle}
+                      onChange={(e) =>
+                        setConfig((p) => ({
+                          ...p,
+                          theme: {...p.theme, buttonStyle: e.target.value as 'rounded' | 'sharp'},
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="rounded">Rounded</option>
+                      <option value="sharp">Sharp</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ) : selectionTarget === 'hero' || !activeSection ? (
+              <div className="space-y-3">
+                <div className="border-b border-slate-100 pb-2">
+                  <h4 className="font-display text-sm font-bold text-[#0B1528]">Hero Banner &amp; Intro</h4>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Hero Banner Image</label>
+                  <div className="mt-1 flex flex-col gap-2">
+                    <input
+                      type="text"
+                      value={bannerUrl}
+                      onChange={(e) => setBannerUrl(e.target.value)}
+                      placeholder="Banner image URL"
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    />
+                    <label className="inline-flex justify-center items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-slate-100">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingBanner ? 'Uploading...' : 'Upload Custom Banner'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        className="hidden"
+                        onChange={(e) => handleBannerUpload(e.target.files?.[0])}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Headline</label>
+                  <input
+                    type="text"
+                    value={config.hero.headline}
+                    onChange={(e) =>
+                      setConfig((p) => ({...p, hero: {...p.hero, headline: e.target.value}}))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Subheadline</label>
+                  <textarea
+                    rows={3}
+                    value={config.hero.subheadline}
+                    onChange={(e) =>
+                      setConfig((p) => ({...p, hero: {...p.hero, subheadline: e.target.value}}))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">CTA Button Text</label>
+                  <input
+                    type="text"
+                    value={config.hero.ctaText}
+                    onChange={(e) =>
+                      setConfig((p) => ({...p, hero: {...p.hero, ctaText: e.target.value}}))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-medium text-slate-600">Event Highlights</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfig((p) => ({
+                          ...p,
+                          hero: {...p.hero, highlights: [...p.hero.highlights, 'New highlight point']},
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                    >
+                      <Plus className="h-3 w-3" /> Add
+                    </button>
+                  </div>
+                  <div className="mt-1.5 space-y-1.5">
+                    {config.hero.highlights.map((hl, idx) => (
+                      <div key={idx} className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={hl}
+                          onChange={(e) =>
+                            setConfig((p) => ({
+                              ...p,
+                              hero: {
+                                ...p.hero,
+                                highlights: p.hero.highlights.map((item, i) =>
+                                  i === idx ? e.target.value : item
+                                ),
+                              },
+                            }))
+                          }
+                          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfig((p) => ({
+                              ...p,
+                              hero: {
+                                ...p.hero,
+                                highlights: p.hero.highlights.filter((_, i) => i !== idx),
+                              },
+                            }))
+                          }
+                          className="p-1 text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h4 className="font-display text-sm font-bold text-[#0B1528] truncate">
+                    {activeSection.title}
+                  </h4>
+                  <span className="font-mono text-[10px] text-slate-400 uppercase">{activeSection.type}</span>
                 </div>
 
                 <div>
@@ -631,7 +785,7 @@ export function LandingPageBuilder({
                     onChange={(e) =>
                       updateSection(activeSection.id, (s) => ({...s, title: e.target.value}))
                     }
-                    className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5 text-sm"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium"
                   />
                 </div>
 
@@ -639,7 +793,7 @@ export function LandingPageBuilder({
                   <div>
                     <label className="block text-xs font-medium text-slate-600">About Copy</label>
                     <textarea
-                      rows={4}
+                      rows={6}
                       value={activeSection.data.body || ''}
                       onChange={(e) =>
                         updateSection(activeSection.id, (s) => ({
@@ -647,20 +801,20 @@ export function LandingPageBuilder({
                           data: {...s.data, body: e.target.value},
                         }))
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-3 py-1.5 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs leading-relaxed"
                     />
                   </div>
                 )}
 
                 {activeSection.type === 'schedule' && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(activeSection.data.items || []).map((item) => (
-                      <div key={item.id} className="rounded border border-slate-200 bg-slate-50 p-3 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
+                      <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
                           <input
                             type="text"
                             value={item.time}
-                            placeholder="10:00 AM – 11:00 AM"
+                            placeholder="10:00 AM"
                             onChange={(e) =>
                               updateSection(activeSection.id, (s) => ({
                                 ...s,
@@ -672,7 +826,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
                           <button
                             type="button"
@@ -685,7 +839,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -705,9 +859,9 @@ export function LandingPageBuilder({
                               },
                             }))
                           }
-                          className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
                         />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1.5">
                           <input
                             type="text"
                             value={item.speaker}
@@ -723,12 +877,12 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
                           <input
                             type="text"
                             value={item.track}
-                            placeholder="Hall / Track"
+                            placeholder="Track"
                             onChange={(e) =>
                               updateSection(activeSection.id, (s) => ({
                                 ...s,
@@ -740,7 +894,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
                         </div>
                       </div>
@@ -765,7 +919,7 @@ export function LandingPageBuilder({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Schedule Item
                     </button>
@@ -773,10 +927,10 @@ export function LandingPageBuilder({
                 )}
 
                 {activeSection.type === 'speakers' && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(activeSection.data.speakers || []).map((spk) => (
-                      <div key={spk.id} className="rounded border border-slate-200 bg-slate-50 p-3 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
+                      <div key={spk.id} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
                           <input
                             type="text"
                             value={spk.name}
@@ -792,7 +946,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
                           />
                           <button
                             type="button"
@@ -805,12 +959,12 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1.5">
                           <input
                             type="text"
                             value={spk.role}
@@ -826,12 +980,12 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
                           <input
                             type="text"
                             value={spk.organization}
-                            placeholder="Organization"
+                            placeholder="Company"
                             onChange={(e) =>
                               updateSection(activeSection.id, (s) => ({
                                 ...s,
@@ -843,7 +997,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
                         </div>
                         <textarea
@@ -861,9 +1015,9 @@ export function LandingPageBuilder({
                               },
                             }))
                           }
-                          className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                         />
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                           <input
                             type="text"
                             value={spk.photoUrl}
@@ -879,10 +1033,10 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="w-full min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-xs"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                           />
-                          <label className="inline-flex justify-center items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1.5 sm:py-1 text-[11px] font-medium cursor-pointer shrink-0">
-                            <Upload className="h-3 w-3" /> Photo
+                          <label className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium cursor-pointer shrink-0">
+                            <Upload className="h-3 w-3" />
                             <input
                               type="file"
                               accept="image/png,image/jpeg,image/webp"
@@ -916,7 +1070,7 @@ export function LandingPageBuilder({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Speaker
                     </button>
@@ -924,10 +1078,10 @@ export function LandingPageBuilder({
                 )}
 
                 {activeSection.type === 'sponsors' && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(activeSection.data.sponsors || []).map((spn) => (
-                      <div key={spn.id} className="rounded border border-slate-200 bg-slate-50 p-3 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
+                      <div key={spn.id} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
                           <input
                             type="text"
                             value={spn.name}
@@ -943,7 +1097,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
                           />
                           <button
                             type="button"
@@ -956,47 +1110,45 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            value={spn.tier}
-                            placeholder="Tier (e.g. Gold)"
-                            onChange={(e) =>
-                              updateSection(activeSection.id, (s) => ({
-                                ...s,
-                                data: {
-                                  ...s.data,
-                                  sponsors: (s.data.sponsors || []).map((x) =>
-                                    x.id === spn.id ? {...x, tier: e.target.value} : x
-                                  ),
-                                },
-                              }))
-                            }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                          />
-                          <input
-                            type="url"
-                            value={spn.website}
-                            placeholder="https://..."
-                            onChange={(e) =>
-                              updateSection(activeSection.id, (s) => ({
-                                ...s,
-                                data: {
-                                  ...s.data,
-                                  sponsors: (s.data.sponsors || []).map((x) =>
-                                    x.id === spn.id ? {...x, website: e.target.value} : x
-                                  ),
-                                },
-                              }))
-                            }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                          />
-                        </div>
+                        <input
+                          type="text"
+                          value={spn.tier}
+                          placeholder="Tier (e.g. Gold)"
+                          onChange={(e) =>
+                            updateSection(activeSection.id, (s) => ({
+                              ...s,
+                              data: {
+                                ...s.data,
+                                sponsors: (s.data.sponsors || []).map((x) =>
+                                  x.id === spn.id ? {...x, tier: e.target.value} : x
+                                ),
+                              },
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                        />
+                        <input
+                          type="url"
+                          value={spn.website}
+                          placeholder="https://..."
+                          onChange={(e) =>
+                            updateSection(activeSection.id, (s) => ({
+                              ...s,
+                              data: {
+                                ...s.data,
+                                sponsors: (s.data.sponsors || []).map((x) =>
+                                  x.id === spn.id ? {...x, website: e.target.value} : x
+                                ),
+                              },
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                        />
                       </div>
                     ))}
                     <button
@@ -1013,7 +1165,7 @@ export function LandingPageBuilder({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Sponsor
                     </button>
@@ -1033,13 +1185,13 @@ export function LandingPageBuilder({
                             data: {...s.data, address: e.target.value},
                           }))
                         }
-                        className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600">Access Directions</label>
                       <textarea
-                        rows={2}
+                        rows={3}
                         value={activeSection.data.directions || ''}
                         onChange={(e) =>
                           updateSection(activeSection.id, (s) => ({
@@ -1047,7 +1199,7 @@ export function LandingPageBuilder({
                             data: {...s.data, directions: e.target.value},
                           }))
                         }
-                        className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                       />
                     </div>
                     <div>
@@ -1061,17 +1213,17 @@ export function LandingPageBuilder({
                             data: {...s.data, mapUrl: e.target.value},
                           }))
                         }
-                        className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                       />
                     </div>
                   </div>
                 )}
 
                 {activeSection.type === 'faqs' && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(activeSection.data.faqs || []).map((faq) => (
-                      <div key={faq.id} className="rounded border border-slate-200 bg-slate-50 p-3 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
+                      <div key={faq.id} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
                           <input
                             type="text"
                             value={faq.question}
@@ -1087,7 +1239,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
                           />
                           <button
                             type="button"
@@ -1100,7 +1252,7 @@ export function LandingPageBuilder({
                                 },
                               }))
                             }
-                            className="text-slate-400 hover:text-red-600 cursor-pointer"
+                            className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1120,7 +1272,7 @@ export function LandingPageBuilder({
                               },
                             }))
                           }
-                          className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                         />
                       </div>
                     ))}
@@ -1138,7 +1290,7 @@ export function LandingPageBuilder({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add FAQ
                     </button>
@@ -1147,69 +1299,53 @@ export function LandingPageBuilder({
 
                 {activeSection.type === 'contact' && (
                   <div className="space-y-2.5">
-                    <input
-                      type="email"
-                      value={activeSection.data.email || ''}
-                      placeholder="Contact Email"
-                      onChange={(e) =>
-                        updateSection(activeSection.id, (s) => ({
-                          ...s,
-                          data: {...s.data, email: e.target.value},
-                        }))
-                      }
-                      className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
-                    />
-                    <input
-                      type="tel"
-                      value={activeSection.data.phone || ''}
-                      placeholder="Contact Phone"
-                      onChange={(e) =>
-                        updateSection(activeSection.id, (s) => ({
-                          ...s,
-                          data: {...s.data, phone: e.target.value},
-                        }))
-                      }
-                      className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
-                    />
-                    <input
-                      type="text"
-                      value={activeSection.data.hours || ''}
-                      placeholder="Support Hours"
-                      onChange={(e) =>
-                        updateSection(activeSection.id, (s) => ({
-                          ...s,
-                          data: {...s.data, hours: e.target.value},
-                        }))
-                      }
-                      className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
-                    />
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">Contact Email</label>
+                      <input
+                        type="email"
+                        value={activeSection.data.email || ''}
+                        onChange={(e) =>
+                          updateSection(activeSection.id, (s) => ({
+                            ...s,
+                            data: {...s.data, email: e.target.value},
+                          }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">Contact Phone</label>
+                      <input
+                        type="tel"
+                        value={activeSection.data.phone || ''}
+                        onChange={(e) =>
+                          updateSection(activeSection.id, (s) => ({
+                            ...s,
+                            data: {...s.data, phone: e.target.value},
+                          }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">Support Hours</label>
+                      <input
+                        type="text"
+                        value={activeSection.data.hours || ''}
+                        onChange={(e) =>
+                          updateSection(activeSection.id, (s) => ({
+                            ...s,
+                            data: {...s.data, hours: e.target.value},
+                          }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
             )}
-          </div>
-
-          {/* Live Interactive Preview Pane */}
-          <div className="xl:col-span-7">
-            <div className="xl:sticky xl:top-6 overflow-hidden rounded-lg border border-slate-300 bg-white">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600">
-                <span className="truncate font-mono">/event/{event.slug}</span>
-                <span className="shrink-0">Live Preview</span>
-              </div>
-              <div className="xl:max-h-[78vh] xl:overflow-y-auto">
-                <div className={previewDevice === 'mobile' ? 'mx-auto max-w-[390px] border-x border-slate-200' : ''}>
-                  <EventLandingRenderer
-                    event={previewEvent}
-                    landingPage={config}
-                    formFields={formFields}
-                    ticketCategories={ticketCategories}
-                    registrationState={{isOpen: true, closedReason: ''}}
-                    isPreview
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          </aside>
         </div>
       )}
     </div>

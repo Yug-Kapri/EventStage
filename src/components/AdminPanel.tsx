@@ -153,9 +153,9 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
           Back to Home
         </button>
 
-        <form onSubmit={handleAuthSubmit} className="rounded-lg border border-slate-200 bg-white p-5 sm:p-8">
+        <form onSubmit={handleAuthSubmit} className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-8">
           <div className="flex items-center gap-2 text-slate-900">
-            <ShieldAlert className="h-5 w-5 text-[#1E40AF]" />
+            <ShieldAlert className="h-5 w-5 text-[#1D4ED8]" />
             <h1 className="font-display text-lg font-bold">
               {isClaimMode ? 'Claim Platform Admin Account' : 'Platform Admin Login'}
             </h1>
@@ -227,7 +227,7 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F8F9FB]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8FAFC]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
@@ -265,34 +265,34 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
 
         {/* Platform Stats */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
             <p className="text-xs font-medium text-slate-500">Total Organizations</p>
             <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {overview?.stats.totalOrganizations ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
             <p className="text-xs font-medium text-slate-500">Active Organizations</p>
             <p className="mt-2 font-mono text-2xl font-bold text-emerald-700 tabular-nums">
               {overview?.stats.activeOrganizations ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
             <p className="text-xs font-medium text-slate-500">Total Events</p>
             <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {overview?.stats.totalEvents ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
             <p className="text-xs font-medium text-slate-500">Platform Registrations</p>
-            <p className="mt-2 font-mono text-2xl font-bold text-[#1E40AF] tabular-nums">
+            <p className="mt-2 font-mono text-2xl font-bold text-[#1D4ED8] tabular-nums">
               {overview?.stats.totalRegistrations ?? 0}
             </p>
           </div>
         </div>
 
         {/* Organizations Table */}
-        <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+        <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6">
             <h2 className="font-display text-base font-bold text-slate-900">Organizations</h2>
             <div className="relative w-full sm:w-64">
@@ -302,7 +302,7 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
                 value={orgSearch}
                 onChange={(e) => setOrgSearch(e.target.value)}
                 placeholder="Filter organizations..."
-                className="w-full rounded-md border border-slate-300 py-2 sm:py-1.5 pl-8 pr-3 text-xs focus:border-[#1E40AF] focus:outline-none"
+                className="w-full rounded-md border border-slate-300 py-2 sm:py-1.5 pl-8 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
           </div>
@@ -386,7 +386,7 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
         </section>
 
         {/* Events Moderation Table */}
-        <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+        <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6">
             <h2 className="font-display text-base font-bold text-slate-900">All Platform Events</h2>
             <div className="relative w-full sm:w-64">
@@ -396,7 +396,7 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
                 value={eventSearch}
                 onChange={(e) => setEventSearch(e.target.value)}
                 placeholder="Filter events or orgs..."
-                className="w-full rounded-md border border-slate-300 py-2 sm:py-1.5 pl-8 pr-3 text-xs focus:border-[#1E40AF] focus:outline-none"
+                className="w-full rounded-md border border-slate-300 py-2 sm:py-1.5 pl-8 pr-3 text-xs focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
           </div>

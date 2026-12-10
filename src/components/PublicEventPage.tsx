@@ -95,7 +95,7 @@ export function PublicEventPage({slug, onNavigate}: PublicEventPageProps) {
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#0B1528] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Browse Public Events
@@ -106,12 +106,12 @@ export function PublicEventPage({slug, onNavigate}: PublicEventPageProps) {
 
   return (
     <div>
-      <div className="border-b border-slate-200 bg-white px-4 sm:px-6 py-2.5 text-xs text-slate-600">
+      <div className="border-b border-slate-200/80 bg-white px-4 sm:px-6 py-2.5 text-xs text-slate-600">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 font-semibold hover:text-[#0B1528] cursor-pointer shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             All Events on EventStage

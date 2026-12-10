@@ -99,7 +99,7 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
         <button
           type="button"
           onClick={() => onNavigate(`/event/${ticket.eventSlug}`)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer py-1"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B1528] cursor-pointer py-1"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Event Page
@@ -109,7 +109,7 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
           <button
             type="button"
             onClick={downloadQrPng}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Download QR PNG
@@ -117,7 +117,7 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-md bg-[#1E40AF] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3A8A] cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E40AF] shadow-xs cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
             Print / Save Pass PDF
@@ -126,7 +126,7 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
       </div>
 
       {/* Confirmation Banner */}
-      <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 no-print">
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 no-print">
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
         <div className="text-xs leading-relaxed min-w-0">
           <p className="font-semibold">Registration confirmed for {ticket.participantName}</p>
@@ -140,8 +140,8 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
       </div>
 
       {/* Printable QR Pass Card */}
-      <div className="overflow-hidden rounded-xl border border-slate-300 bg-white">
-        <div className="border-b border-slate-200 bg-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className="border-b border-slate-200 bg-[#0B1528] px-5 py-5 sm:px-8 sm:py-6 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs text-slate-300">{ticket.organizerName}</p>
@@ -163,12 +163,12 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-slate-100 pb-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-slate-500">Attendee</p>
-                <p className="mt-0.5 text-sm font-bold text-slate-900">{ticket.participantName}</p>
+                <p className="mt-0.5 text-sm font-bold text-[#0B1528]">{ticket.participantName}</p>
                 <p className="text-xs text-slate-600 break-all">{ticket.participantEmail}</p>
               </div>
               <div>
                 <p className="text-[11px] font-medium text-slate-500">Ticket Category</p>
-                <p className="mt-0.5 text-sm font-bold text-[#1E40AF]">{ticket.ticketCategoryName}</p>
+                <p className="mt-0.5 text-sm font-bold text-[#1D4ED8]">{ticket.ticketCategoryName}</p>
                 <p className="text-xs text-slate-500">Free Admission</p>
               </div>
             </div>
@@ -197,7 +197,7 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
             <img
               src={ticket.qrDataUrl}
               alt={`QR Pass ${ticket.registrationCode}`}
-              className="h-40 w-40 rounded border border-slate-200 p-1"
+              className="h-40 w-40 rounded-xl border border-slate-200 p-1.5"
             />
             <span className="mt-2 font-mono text-[11px] text-slate-500">Scan at Check-In</span>
           </div>
@@ -206,8 +206,8 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
 
       {/* Submitted Registration Details Summary */}
       {responseEntries.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 no-print">
-          <h2 className="font-display text-sm font-bold text-slate-900">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs no-print">
+          <h2 className="font-display text-sm font-bold text-[#0B1528]">
             Submitted Registration Details
           </h2>
           <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
@@ -216,9 +216,9 @@ export function TicketConfirmationView({registrationCode, onNavigate}: TicketCon
               return (
                 <div key={key} className="border-b border-slate-100 pb-2">
                   <dt className="font-medium capitalize text-slate-500">{key.replace(/_/g, ' ')}</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900 break-words">
+                  <dd className="mt-0.5 font-medium text-[#0B1528] break-words">
                     {display.startsWith('/uploads/') ? (
-                      <a href={display} target="_blank" rel="noopener noreferrer" className="text-[#1E40AF] underline">
+                      <a href={display} target="_blank" rel="noopener noreferrer" className="text-[#1D4ED8] underline">
                         View Uploaded Attachment
                       </a>
                     ) : (

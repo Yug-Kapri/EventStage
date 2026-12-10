@@ -39,8 +39,8 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-[#1E40AF]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-[#1D4ED8]" />
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function App() {
   if (pathname.startsWith('/ticket/')) {
     const code = decodeURIComponent(pathname.slice('/ticket/'.length).split('/')[0] || '');
     return (
-      <div className="min-h-screen bg-[#F8F9FB]">
+      <div className="min-h-screen bg-[#F8FAFC]">
         <TopBar session={session} onNavigate={navigate} />
         <TicketConfirmationView registrationCode={code} onNavigate={navigate} />
       </div>
@@ -74,7 +74,7 @@ export default function App() {
   if (pathname === '/dashboard') {
     if (session?.role !== 'org') {
       return (
-        <div className="min-h-screen bg-[#F8F9FB]">
+        <div className="min-h-screen bg-[#F8FAFC]">
           <TopBar session={session} onNavigate={navigate} />
           <AuthViews
             mode="login"
@@ -96,7 +96,7 @@ export default function App() {
   if (pathname === '/events/new') {
     if (session?.role !== 'org') {
       return (
-        <div className="min-h-screen bg-[#F8F9FB]">
+        <div className="min-h-screen bg-[#F8FAFC]">
           <TopBar session={session} onNavigate={navigate} />
           <AuthViews
             mode="login"
@@ -113,7 +113,7 @@ export default function App() {
   if (manageMatch) {
     if (session?.role !== 'org') {
       return (
-        <div className="min-h-screen bg-[#F8F9FB]">
+        <div className="min-h-screen bg-[#F8FAFC]">
           <TopBar session={session} onNavigate={navigate} />
           <AuthViews
             mode="login"
@@ -123,12 +123,19 @@ export default function App() {
         </div>
       );
     }
-    return <EventManageView eventId={decodeURIComponent(manageMatch[1])} onNavigate={navigate} />;
+    return (
+      <EventManageView
+        eventId={decodeURIComponent(manageMatch[1])}
+        session={session}
+        onNavigate={navigate}
+        onSessionUpdate={(next) => setSession(next)}
+      />
+    );
   }
 
   if (pathname === '/login') {
     return (
-      <div className="min-h-screen bg-[#F8F9FB]">
+      <div className="min-h-screen bg-[#F8FAFC]">
         <TopBar session={session} onNavigate={navigate} />
         <AuthViews mode="login" onNavigate={navigate} onAuthSuccess={(s) => setSession(s)} />
       </div>
@@ -137,7 +144,7 @@ export default function App() {
 
   if (pathname === '/signup') {
     return (
-      <div className="min-h-screen bg-[#F8F9FB]">
+      <div className="min-h-screen bg-[#F8FAFC]">
         <TopBar session={session} onNavigate={navigate} />
         <AuthViews mode="signup" onNavigate={navigate} onAuthSuccess={(s) => setSession(s)} />
       </div>
@@ -145,7 +152,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB]">
+    <div className="min-h-screen bg-[#F8FAFC]">
       <TopBar session={session} onNavigate={navigate} />
       <PlatformHome session={session} onNavigate={navigate} />
     </div>

@@ -122,7 +122,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB]">
+    <div className="min-h-screen bg-[#F8FAFC]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 sm:px-6 py-4">
           <button
@@ -158,7 +158,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                 onClick={() => setStep(item.n as 1 | 2 | 3)}
                 className={`rounded-md border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer ${
                   step === item.n
-                    ? 'border-[#1E40AF] bg-white text-[#1E40AF]'
+                    ? 'border-[#1D4ED8] bg-white text-[#1D4ED8]'
                     : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-white'
                 }`}
               >
@@ -174,7 +174,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
           </div>
         )}
 
-        <form onSubmit={handleCreate} className="rounded-lg border border-slate-200 bg-white p-5 sm:p-8">
+        <form onSubmit={handleCreate} className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
           {step === 1 && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -186,7 +186,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     value={name}
                     onChange={(e) => handleNameChange(e.target.value)}
                     placeholder="e.g. Campus Cloud & AI Summit 2027"
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
 
@@ -209,7 +209,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   >
                     <option>Technology &amp; Engineering</option>
                     <option>Design &amp; Product</option>
@@ -229,7 +229,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the agenda, audience, and key takeaways."
-                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                 />
               </div>
 
@@ -241,7 +241,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -251,7 +251,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -261,7 +261,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -272,7 +272,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                   <select
                     value={mode}
                     onChange={(e) => setMode(e.target.value as EventMode)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   >
                     <option value="offline">Offline (In-Person)</option>
                     <option value="online">Online (Virtual)</option>
@@ -287,7 +287,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
                     placeholder={mode === 'online' ? 'Zoom / Google Meet Webinar' : 'Main Auditorium, Bengaluru'}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -300,7 +300,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     value={onlineLink}
                     onChange={(e) => setOnlineLink(e.target.value)}
                     placeholder="https://meet.example.com/your-event"
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               )}
@@ -313,7 +313,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={organizerName}
                     onChange={(e) => setOrganizerName(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -323,7 +323,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={contactEmail}
                     onChange={(e) => setContactEmail(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -333,7 +333,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -352,7 +352,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                       onClick={() => setBannerUrl(preset.url)}
                       className={`rounded-md border px-3 py-2 text-xs font-medium cursor-pointer ${
                         bannerUrl === preset.url
-                          ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
+                          ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]'
                           : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -367,7 +367,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     value={bannerUrl}
                     onChange={(e) => setBannerUrl(e.target.value)}
                     placeholder="Banner image URL or upload"
-                    className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                   <label className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0">
                     <Upload className="h-3.5 w-3.5" />
@@ -396,7 +396,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     value={logoUrl}
                     onChange={(e) => setLogoUrl(e.target.value)}
                     placeholder="Event logo URL"
-                    className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                   <label className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0">
                     <Upload className="h-3.5 w-3.5" />
@@ -414,7 +414,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
               <div>
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-medium text-slate-700">Additional Gallery Images (Bonus)</label>
-                  <label className="inline-flex items-center gap-1 text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer">
+                  <label className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer">
                     <Plus className="h-3.5 w-3.5" />
                     Add Gallery Image
                     <input
@@ -450,7 +450,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                   value={promoVideoUrl}
                   onChange={(e) => setPromoVideoUrl(e.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                 />
               </div>
             </div>
@@ -466,7 +466,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                   required
                   value={maxCapacity}
                   onChange={(e) => setMaxCapacity(Number(e.target.value))}
-                  className="mt-1.5 w-full sm:max-w-xs rounded-md border border-slate-300 px-3 py-2.5 font-mono text-sm focus:border-[#1E40AF] focus:outline-none"
+                  className="mt-1.5 w-full sm:max-w-xs rounded-md border border-slate-300 px-3 py-2.5 font-mono text-sm focus:border-[#1D4ED8] focus:outline-none"
                 />
                 <p className="mt-1 text-xs text-slate-500">
                   A default "General Admission" free ticket tier will be created; you can add more categories (e.g. Student Pass, VIP) next.
@@ -481,7 +481,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={registrationStart}
                     onChange={(e) => setRegistrationStart(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -491,7 +491,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     required
                     value={registrationEnd}
                     onChange={(e) => setRegistrationEnd(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1E40AF] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -516,7 +516,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
               <button
                 type="button"
                 onClick={nextStep}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#1E40AF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3A8A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#1D4ED8] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E40AF] cursor-pointer"
               >
                 Continue
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -525,7 +525,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-md bg-[#1E40AF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3A8A] disabled:opacity-60 cursor-pointer"
+                className="rounded-md bg-[#1D4ED8] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Creating Event...' : 'Create Event & Open Builder'}
               </button>

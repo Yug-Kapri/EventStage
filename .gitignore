@@ -8,3 +8,4 @@ uploads/
 *.log
 .env*
 !.env.example
+INTERVIEW_GUIDE.txt
