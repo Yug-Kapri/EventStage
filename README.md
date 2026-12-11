@@ -174,3 +174,12 @@ Separate standalone table: `admins (id, email, name, password_hash, created_at)`
 1. **Email Sandbox Fallback**: Because evaluators may run the app locally without configuring personal Gmail/SMTP credentials, `server/mailer.ts` uses real Nodemailer SMTP when `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` are present and otherwise compiles the message via Nodemailer's `jsonTransport` and persists it to `email_logs` (viewable in the Event Management Dashboard's **Email Outbox** tab).
 2. **Local File Storage**: Uploaded logos, banners, speaker photos, and visitor registration files are stored safely under `/uploads/` with UUID filenames, 5 MB limits, extension/MIME allowlists, and `path.resolve` confinement.
 3. **Free Registration Model**: Per the prompt, no payment gateway is included; every ticket category represents a free admission tier with strict capacity enforcement.
+
+---
+
+## 🎥 EventStage – Project Walkthrough
+
+Watch the complete walkthrough of EventStage, including event creation, organization dashboard, event registration, and admin features.
+
+[▶ Watch EventStage Demo on Loom](https://www.loom.com/share/8b91929dbe95485cbdee3bd363668233)
+
