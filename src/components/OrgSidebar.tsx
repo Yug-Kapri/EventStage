@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import {BrandLogo} from './BrandLogo';
 
 export type OrgNavKey = 'overview' | 'events' | 'registrations' | 'profile';
 
@@ -49,18 +50,14 @@ export function OrgSidebar({
     <div className="flex h-full flex-col justify-between bg-[#0B1528] text-slate-200">
       <div>
         {/* Brand Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
           <button
             type="button"
+            aria-label="EventStage Home"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white cursor-pointer"
+            className="inline-flex items-center cursor-pointer"
           >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#1D4ED8] text-white">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.3">
-                <path d="M5 17L12 5l7 12H5z" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span>EventStage</span>
+            <BrandLogo size="sm" variant="badge" />
           </button>
 
           <button
@@ -85,7 +82,7 @@ export function OrgSidebar({
                 onClick={() => handleNavClick(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#1D4ED8] text-white shadow-xs'
+                    ? 'bg-[#2563EB] text-white shadow-xs'
                     : 'text-slate-300 hover:bg-white/8 hover:text-white'
                 }`}
               >
@@ -122,7 +119,7 @@ export function OrgSidebar({
               className="h-8 w-8 rounded-lg object-cover shrink-0 border border-white/15"
             />
           ) : (
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] font-display text-xs font-bold text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] font-display text-xs font-bold text-white">
               {(orgName || 'O').slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -164,18 +161,14 @@ export function OrgSidebar({
       <aside className="hidden w-64 shrink-0 lg:block">{sidebarBody}</aside>
 
       {/* Mobile Header Bar Trigger */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-[#0B1528] px-4 py-3 text-white lg:hidden">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-[#0B1528] px-4 py-2.5 text-white lg:hidden">
         <button
           type="button"
+          aria-label="EventStage Home"
           onClick={() => onNavigate('/')}
-          className="inline-flex items-center gap-2 font-display text-sm font-bold text-white cursor-pointer"
+          className="inline-flex items-center cursor-pointer"
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#1D4ED8] text-white">
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.3">
-              <path d="M5 17L12 5l7 12H5z" strokeLinejoin="round" />
-            </svg>
-          </span>
-          EventStage
+          <BrandLogo size="sm" variant="badge" />
         </button>
 
         <button

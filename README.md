@@ -29,6 +29,7 @@ EventStage is a full-stack multi-tenant web application where organizations sign
    ```
    - `APP_URL`: Defaults to `http://localhost:3000`
    - `DATABASE_PATH`: Defaults to `./data/eventstage.db`
+   - `JWT_SECRET` *(optional in dev, recommended in production)*: Secret used to sign `HttpOnly` session cookies.
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` *(optional)*: Leave blank to claim the admin account via the `/admin` first-run setup form, or set explicit values here.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` *(optional)*: When omitted, Nodemailer compiles confirmation emails and records them in the `email_logs` sandbox outbox viewable in the Event Management Dashboard.
 
@@ -38,8 +39,10 @@ EventStage is a full-stack multi-tenant web application where organizations sign
    ```
    Open `http://localhost:3000`. On first boot, the SQLite database is automatically initialized and seeded with a demo organization, published events, and sample registrations.
 
-4. **Production build & start**
+4. **Type-check, test, and production build**
    ```bash
+   npm run lint
+   npm test
    npm run build
    npm start
    ```
@@ -57,7 +60,11 @@ EventStage is a full-stack multi-tenant web application where organizations sign
 
 ### Platform Admin Account (Module 10)
 - **Admin URL**: `/admin`
-- On first visit (when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are unset in `.env`), `/admin` renders a one-time **Claim Platform Admin Account** form that hashes and stores the administrator password securely in SQLite and locks itself immediately afterward.
+- Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (see `.env.example`) for preconfigured admin sign-in, **or** leave both blank in `.env` so `/admin` renders a one-time **Claim Platform Admin Account** setup form that hashes and stores the admin password in SQLite and locks itself immediately afterward.
+
+### Seeded Sample Data (Ready on First Boot)
+- **7 Sample Events** across 6 categories (`Tech`, `Business`, `Design`, `Education`, `Health`, `Entertainment`) including **TechFest Engineering Summit 2027** (`/event/techfest-2027`, with multi-image gallery and embedded promo video).
+- **Sample QR Ticket Retrieval**: Visit `/ticket/EVT-2027-4A91BC` or click **Find Ticket** in the top navigation bar and enter `EVT-2027-4A91BC`.
 
 ---
 
@@ -118,23 +125,48 @@ Separate standalone table: `admins (id, email, name, password_hash, created_at)`
 
 ### Core Modules (1–9 & 11)
 1. **Organization Registration & Auth**: Sign-up with logo upload, bcrypt-hashed passwords, `HttpOnly` JWT sessions, login/logout, and server-side ownership enforcement (`event.organization_id === req.auth.id`).
-2. **Organization Dashboard**: Total events, active published events, total registrations, upcoming vs. past event filters, recent registrations table, and profile editor.
+2. **Organization Dashboard**: Persistent sidebar workspace (`Dashboard`, `My Events`, `Registrations`, `Profile & Settings`), KPI totals, registration trend chart, upcoming/past/all event filters, recent registrations, and org profile editor.
 3. **Event Creation**: 3-step creation wizard with editable `/event/:slug` URLs, offline/online/hybrid modes, media uploads, gallery, promo video link, capacity, and registration window.
-4. **Landing Page Builder**: Split editor with live desktop/mobile preview, hero & highlight editing, 7 modular sections (About, Schedule, Speakers, Sponsors, Venue, FAQs, Contact), visibility toggles, up/down controls, and color/font customization.
-5. **Dynamic Registration Form Builder**: Quick-add presets + custom fields across 10 types (`short_text`, `long_text`, `email`, `phone`, `number`, `dropdown`, `radio`, `checkbox`, `date`, `file`) with required flags, option lists, and client + server validation.
+4. **Landing Page Builder**: 3-column no-code studio (left section organizer, center live preview, right style & content inspector) with `Full Preview` desktop/mobile toggle, hero & highlight editing, 7 modular sections (About, Schedule, Speakers, Sponsors, Venue, FAQs, Contact), visibility toggles, drag-and-drop + up/down reordering, and color/font/layout customization.
+5. **Dynamic Registration Form Builder**: 3-column studio with field palette + 11 quick presets, live interactive form canvas, field settings inspector, `Preview Form` mode, 10 field types (`short_text`, `long_text`, `email`, `phone`, `number`, `dropdown`, `radio`, `checkbox`, `date`, `file`), required toggles, option lists, and client + server validation.
 6. **Ticket Categories & Capacity**: Multiple free passes per event, per-category quantities, overall capacity cap, registration open/close dates, live remaining seat display, and automatic cutoff.
 7. **Publishing & Public Link**: Clean `/event/:slug` public pages accessible without login, plus publish, unpublish, and close registration actions.
-8. **Participant Registration**: Atomic seat reservation transaction, unique `EVT-YYYY-XXXXXX` registration ID, confirmation page, and Nodemailer confirmation dispatch.
-9. **Event Management Dashboard**: Per-event stats, category breakdown bars, participant search (name/email/phone/code), filter by ticket category & date, full response inspector drawer, formula-safe CSV export, and event lifecycle actions.
+8. **Participant Registration**: Atomic seat reservation transaction, unique `EVT-YYYY-XXXXXX` registration ID, confirmation page, QR pass retrieval, and Nodemailer confirmation dispatch.
+9. **Event Management Dashboard**: Per-event stats, ticket category capacity bars, participant search (name/email/phone/code), filter by ticket category & date, full response inspector drawer, formula-safe CSV export, email outbox previewer, and event lifecycle actions.
 
 ### Bonus Features Implemented
 - **Platform Admin Panel (`/admin`)**: Separate admin login/claim flow, platform-wide counts, activate/deactivate organizations, and take down/restore events with reason.
 - **QR Code Tickets**: Generated PNG QR passes (`qrcode`) with one-click download and print-to-PDF layout (`/ticket/:registrationCode`).
 - **Drag-and-Drop Section Reordering**: HTML5 drag-and-drop alongside up/down buttons in the Landing Page Builder.
 - **3 Landing Page Templates**: `Editorial Summit`, `Modern Grid`, and `Minimal Spotlight`.
-- **Registrations-Over-Time Chart**: Daily registration bar chart in the Event Overview tab.
+- **Registrations-Over-Time Chart**: Interactive SVG area/line trend chart in the Event Overview tab plus an overview registration sparkline in the Organization Dashboard.
 - **File Upload Form Fields & Custom Validation**: `file` field type + `minLength`, `maxLength`, `min`, `max` rules enforced on both client and server.
-- **Multi-Image Gallery & Promo Video Link**: Supported in event creation, editing, and public landing pages.
+- **Multi-Image Gallery & Promo Video Link**: Supported in event creation, editing, and public landing pages (including embedded YouTube/Vimeo playback).
+- **Automated Unit Tests**: Run `npm test` to verify dynamic form validation, CSV formula escaping, URL sanitization, and slug generation.
+
+### Features Skipped & Known Issues
+- **Features Skipped**: None — all Core Modules (1–9, 11) and Bonus Modules listed in the specification are implemented. No payment gateway is included since all event registrations are free by specification.
+- **Known Limitations**: Uploaded images and registration attachments are stored locally on disk under `/uploads/` rather than external cloud object storage (S3/Cloudinary), so ephemeral container filesystems require mounting persistent storage in production. Email dispatch uses Nodemailer's sandbox outbox (`email_logs`) unless `SMTP_*` environment variables are configured.
+
+---
+
+## Project Structure
+
+```text
+├── server.ts                  # Express REST API, Multer uploads, Vite dev/prod static serving
+├── server/
+│   ├── auth.ts                # JWT signing/verification, HttpOnly cookie helpers, CSRF guard
+│   ├── db.ts                  # SQLite schema, ACID transactions, default templates & seed data
+│   ├── mailer.ts              # Nodemailer SMTP + sandbox jsonTransport email logger
+│   └── validation.ts          # Email/phone/URL safety, dynamic form validator, CSV formula guard
+├── src/
+│   ├── App.tsx                # SPA History router and global session loader
+│   ├── types.ts               # Shared TypeScript domain interfaces
+│   ├── lib/api.ts             # Typed fetch wrapper with CSRF header and formatting helpers
+│   └── components/            # Modular React UI screens (TopBar, BrandLogo, PlatformHome, OrgDashboard, etc.)
+├── tests/validation.test.ts   # Automated unit tests (`npm test`)
+└── .env.example               # Documented environment variable template (no secrets)
+```
 
 ---
 

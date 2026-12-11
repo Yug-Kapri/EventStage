@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import {ArrowLeft, ExternalLink, LogOut, Search, ShieldAlert} from 'lucide-react';
 import {ApiError, apiFetch, formatEventDate} from '../lib/api';
 import type {AuthSession, EventRecord, Organization} from '../types';
+import {BrandLogo} from './BrandLogo';
 
 interface AdminPanelProps {
   session: AuthSession | null;
@@ -233,10 +234,11 @@ export function AdminPanel({session, onNavigate, onSessionUpdate}: AdminPanelPro
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
+              aria-label="EventStage Home"
               onClick={() => onNavigate('/')}
-              className="font-display text-base font-bold text-slate-900 cursor-pointer shrink-0"
+              className="inline-flex items-center cursor-pointer shrink-0"
             >
-              EventStage
+              <BrandLogo size="sm" variant="light" />
             </button>
             <span className="text-slate-300 shrink-0">/</span>
             <span className="truncate text-xs font-semibold text-slate-700">Platform Admin Console</span>

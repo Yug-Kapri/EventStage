@@ -9,9 +9,12 @@ interface CreateEventWizardProps {
 }
 
 const BANNER_PRESETS = [
-  {label: 'Conference Auditorium', url: '/src/assets/images/hero_platform_showcase_1796748980696.jpg'},
+  {label: 'Blue Tech Auditorium', url: '/src/assets/images/hero_conference_blue_1796800950530.jpg'},
+  {label: 'Business Summit', url: '/src/assets/images/event_business_summit_1796800952098.jpg'},
   {label: 'TechFest Atrium', url: '/src/assets/images/event_techfest_banner_1796748980893.jpg'},
+  {label: 'AI & Cloud Workshop', url: '/src/assets/images/event_ai_education_1796800952863.jpg'},
   {label: 'Design Symposium', url: '/src/assets/images/event_design_summit_banner_1796748981362.jpg'},
+  {label: 'HealthTech Pavilion', url: '/src/assets/images/event_health_wellness_1796800952772.jpg'},
 ];
 
 export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps) {
@@ -19,7 +22,7 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('Technology & Engineering');
+  const [category, setCategory] = useState('Tech');
   const [eventDate, setEventDate] = useState('2027-04-15');
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('17:00');
@@ -211,12 +214,13 @@ export function CreateEventWizard({session, onNavigate}: CreateEventWizardProps)
                     onChange={(e) => setCategory(e.target.value)}
                     className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   >
-                    <option>Technology &amp; Engineering</option>
-                    <option>Design &amp; Product</option>
-                    <option>Workshop</option>
-                    <option>Hackathon</option>
-                    <option>Business &amp; Leadership</option>
-                    <option>Community Meetup</option>
+                    <option value="Tech">Tech</option>
+                    <option value="Business">Business</option>
+                    <option value="Design">Design</option>
+                    <option value="Education">Education</option>
+                    <option value="Health">Health</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Workshop">Workshop</option>
                   </select>
                 </div>
               </div>

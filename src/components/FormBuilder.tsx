@@ -57,6 +57,7 @@ const QUICK_PRESETS: {label: string; type: FormFieldType; placeholder?: string; 
 export function FormBuilder({eventId, eventName = 'Event', initialFields, onSaved}: FormBuilderProps) {
   const [fields, setFields] = useState<FormField[]>(initialFields);
   const [selectedFieldId, setSelectedFieldId] = useState<string>(initialFields[0]?.id || '');
+  const [mobilePane, setMobilePane] = useState<'fields' | 'canvas' | 'settings'>('canvas');
   const [previewMode, setPreviewMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -90,6 +91,7 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
     setFields((prev) => [...prev, newField]);
     setSelectedFieldId(id);
     setPreviewMode(false);
+    setMobilePane('canvas');
   }
 
   function updateField(id: string, patch: Partial<FormField>) {
@@ -211,7 +213,7 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
             Registration Form Builder
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Add fields from the left palette, select any field in the center form, and configure validation on the right.
+            Collect the right information from your attendees.
           </p>
         </div>
 
@@ -223,7 +225,7 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
             onClick={() => setPreviewMode((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               previewMode
-                ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]'
+                ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]'
                 : 'border-slate-300 bg-white text-[#0B1528] hover:bg-slate-50'
             }`}
           >
@@ -234,7 +236,7 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
             type="button"
             onClick={saveFields}
             disabled={saving}
-            className="rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+            className="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
           >
             {saving ? 'Saving...' : 'Save Form'}
           </button>
@@ -268,10 +270,37 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
           </div>
         </div>
       ) : (
-        /* Three-Column Form Builder Studio */
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
-          {/* LEFT PANEL: Available Field Types & Quick Presets */}
-          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-5 xl:col-span-3">
+        <div className="space-y-4">
+          {/* Mobile/Tablet Pane Switcher */}
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200/80 bg-white p-1 shadow-2xs xl:hidden">
+            {(
+              [
+                {id: 'fields', label: 'Add Fields'},
+                {id: 'canvas', label: 'Form Canvas'},
+                {id: 'settings', label: 'Settings'},
+              ] as const
+            ).map((pane) => (
+              <button
+                key={pane.id}
+                type="button"
+                onClick={() => setMobilePane(pane.id)}
+                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  mobilePane === pane.id ? 'bg-[#0B1528] text-white shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                {pane.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Three-Column Form Builder Studio */}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
+            {/* LEFT PANEL: Available Field Types & Quick Presets */}
+            <aside
+              className={`${
+                mobilePane === 'fields' ? 'block' : 'hidden xl:block'
+              } rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-5 xl:col-span-3`}
+            >
             <div>
               <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-500">
                 Form Fields
@@ -319,94 +348,114 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
           </aside>
 
           {/* CENTER PANEL: Interactive Live Form Preview */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-5">
-            <div className="text-center border-b border-slate-100 pb-5">
-              <h3 className="font-display text-lg font-bold text-[#0B1528]">
-                Register for {eventName}
-              </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                Click any field below to customize its label, options, or validation.
-              </p>
-            </div>
-
-            {fields.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500">
-                Add fields from the left panel to start building your registration form.
+          <div
+            className={`${
+              mobilePane === 'canvas' ? 'block' : 'hidden xl:block'
+            } rounded-2xl border border-slate-200/80 bg-[#F8FAFC] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:18px_18px] p-3 sm:p-6 shadow-inner xl:col-span-5`}
+          >
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-sm">
+              <div className="text-center border-b border-slate-100 pb-5">
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">
+                  Register for {eventName}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Click any field below to edit its label, options, or validation rules.
+                </p>
               </div>
-            ) : (
-              <div className="mt-5 space-y-3">
-                {fields.map((field, idx) => {
-                  const isSelected = selectedField?.id === field.id;
-                  return (
-                    <div
-                      key={field.id}
-                      onClick={() => setSelectedFieldId(field.id)}
-                      className={`group rounded-xl border p-3.5 transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-[#1D4ED8] bg-blue-50/20 ring-2 ring-[#1D4ED8]/15'
-                          : 'border-slate-200/90 bg-white hover:border-slate-300'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-semibold text-[#0B1528] cursor-pointer">
-                          {field.label || 'Untitled Field'}{' '}
-                          {field.required && <span className="text-red-600">*</span>}
-                        </label>
 
-                        <div
-                          className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => moveField(idx, -1)}
-                            disabled={idx === 0}
-                            title="Move up"
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
-                          >
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveField(idx, 1)}
-                            disabled={idx === fields.length - 1}
-                            title="Move down"
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
-                          >
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeField(field.id)}
-                            disabled={fields.length <= 1}
-                            title="Remove field"
-                            className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {renderPreviewControl(field)}
-                    </div>
-                  );
-                })}
-
-                <div className="pt-3">
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full rounded-xl bg-[#1D4ED8] py-2.5 text-xs font-semibold text-white opacity-95"
-                  >
-                    Register Now
-                  </button>
+              {fields.length === 0 ? (
+                <div className="py-12 text-center text-xs text-slate-500">
+                  Add fields from the left panel to start building your registration form.
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="mt-5 space-y-3">
+                  {fields.map((field, idx) => {
+                    const isSelected = selectedField?.id === field.id;
+                    return (
+                      <div
+                        key={field.id}
+                        onClick={() => setSelectedFieldId(field.id)}
+                        className={`group rounded-xl border p-3.5 transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-[#2563EB] bg-blue-50/20 ring-2 ring-[#2563EB]/15'
+                            : 'border-slate-200/90 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-semibold text-[#0B1528] cursor-pointer">
+                            {field.label || 'Untitled Field'}{' '}
+                            {field.required && <span className="text-red-600">*</span>}
+                          </label>
+
+                          <div
+                            className="flex items-center gap-0.5 opacity-90 group-hover:opacity-100"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedFieldId(field.id);
+                                setMobilePane('settings');
+                              }}
+                              className="xl:hidden rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-[#2563EB] mr-1 cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveField(idx, -1)}
+                              disabled={idx === 0}
+                              title="Move up"
+                              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveField(idx, 1)}
+                              disabled={idx === fields.length - 1}
+                              title="Move down"
+                              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeField(field.id)}
+                              disabled={fields.length <= 1}
+                              title="Remove field"
+                              className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {renderPreviewControl(field)}
+                      </div>
+                    );
+                  })}
+
+                  <div className="pt-3">
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full rounded-xl bg-[#2563EB] py-2.5 text-xs font-semibold text-white shadow-xs opacity-95"
+                    >
+                      Register Now
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* RIGHT PANEL: Selected Field Inspector */}
-          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-4">
+          <aside
+            className={`${
+              mobilePane === 'settings' ? 'block' : 'hidden xl:block'
+            } rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-4`}
+          >
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-display text-sm font-bold text-[#0B1528]">Field Settings</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
@@ -634,6 +683,7 @@ export function FormBuilder({eventId, eventName = 'Event', initialFields, onSave
               </div>
             )}
           </aside>
+        </div>
         </div>
       )}
     </div>

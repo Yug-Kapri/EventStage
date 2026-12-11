@@ -1,11 +1,17 @@
 import {useState} from 'react';
 import {
+  AlignLeft,
   ArrowDown,
   ArrowUp,
+  Award,
+  Calendar,
   Eye,
   EyeOff,
   GripVertical,
+  HelpCircle,
   Layout,
+  Mail,
+  MapPin,
   Monitor,
   Palette,
   Plus,
@@ -14,6 +20,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Users,
 } from 'lucide-react';
 import {apiFetch, uploadFile} from '../lib/api';
 import type {
@@ -48,7 +55,28 @@ const SECTION_CATALOG: {type: LandingSectionType; label: string}[] = [
   {type: 'contact', label: 'Contact Information'},
 ];
 
-const COLOR_SWATCHES = ['#0B1528', '#1D4ED8', '#4338CA', '#0F766E', '#B45309', '#BE123C'];
+const COLOR_SWATCHES = ['#2563EB', '#4338CA', '#0B1528', '#DC2626', '#D97706', '#0D9488'];
+
+function getSectionIcon(type: LandingSectionType) {
+  switch (type) {
+    case 'about':
+      return AlignLeft;
+    case 'schedule':
+      return Calendar;
+    case 'speakers':
+      return Users;
+    case 'sponsors':
+      return Award;
+    case 'venue':
+      return MapPin;
+    case 'faqs':
+      return HelpCircle;
+    case 'contact':
+      return Mail;
+    default:
+      return Layout;
+  }
+}
 
 export function LandingPageBuilder({
   event,
@@ -64,6 +92,7 @@ export function LandingPageBuilder({
   const [selectionTarget, setSelectionTarget] = useState<'hero' | string>('hero');
   const [inspectorTab, setInspectorTab] = useState<'content' | 'theme'>('content');
   const [builderMode, setBuilderMode] = useState<'edit' | 'full-preview'>('edit');
+  const [mobilePane, setMobilePane] = useState<'sections' | 'preview' | 'customize'>('preview');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -320,10 +349,37 @@ export function LandingPageBuilder({
           </div>
         </div>
       ) : (
-        /* Three-Column Studio Workspace: Left Sections (3) | Center Live Preview (6) | Right Customization (3) */
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
-          {/* COLUMN 1: Left Sidebar — Manage Page Sections */}
-          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3">
+        <div className="space-y-4">
+          {/* Mobile/Tablet Pane Switcher */}
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200/80 bg-white p-1 shadow-2xs xl:hidden">
+            {(
+              [
+                {id: 'sections', label: 'Sections'},
+                {id: 'preview', label: 'Live Preview'},
+                {id: 'customize', label: 'Style & Edit'},
+              ] as const
+            ).map((pane) => (
+              <button
+                key={pane.id}
+                type="button"
+                onClick={() => setMobilePane(pane.id)}
+                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  mobilePane === pane.id ? 'bg-[#0B1528] text-white shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                {pane.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Three-Column Studio Workspace: Left Sections (3) | Center Live Preview (6) | Right Customization (3) */}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
+            {/* COLUMN 1: Left Sidebar — Manage Page Sections */}
+            <aside
+              className={`${
+                mobilePane === 'sections' ? 'block' : 'hidden xl:block'
+              } rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3`}
+            >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-500">
                 Page Sections
@@ -339,6 +395,7 @@ export function LandingPageBuilder({
               onClick={() => {
                 setSelectionTarget('hero');
                 setInspectorTab('content');
+                setMobilePane('customize');
               }}
               className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer ${
                 selectionTarget === 'hero' && inspectorTab === 'content'
@@ -357,6 +414,7 @@ export function LandingPageBuilder({
             <div className="space-y-1.5">
               {config.sections.map((sec, idx) => {
                 const isSelected = selectionTarget === sec.id && inspectorTab === 'content';
+                const SecIcon = getSectionIcon(sec.type);
                 return (
                   <div
                     key={sec.id}
@@ -367,15 +425,17 @@ export function LandingPageBuilder({
                     onClick={() => {
                       setSelectionTarget(sec.id);
                       setInspectorTab('content');
+                      setMobilePane('customize');
                     }}
                     className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#1D4ED8] bg-blue-50/70 text-[#0B1528]'
+                        ? 'border-[#2563EB] bg-blue-50/70 text-[#0B1528]'
                         : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                      <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <GripVertical className="h-3.5 w-3.5 text-slate-300 shrink-0 cursor-grab" />
+                      <SecIcon className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                       <span className={`truncate font-semibold ${!sec.visible ? 'line-through opacity-50' : ''}`}>
                         {sec.title}
                       </span>
@@ -448,31 +508,35 @@ export function LandingPageBuilder({
           </aside>
 
           {/* COLUMN 2: Center Live Event Page Canvas */}
-          <div className="xl:col-span-6">
-            <div className="xl:sticky xl:top-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 text-xs text-slate-600">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-mono truncate text-[11px] text-slate-500">/event/{event.slug}</span>
+          <div className={`${mobilePane === 'preview' ? 'block' : 'hidden xl:block'} xl:col-span-6`}>
+            <div className="xl:sticky xl:top-20 rounded-2xl border border-slate-200/80 bg-[#F1F5F9] p-2.5 sm:p-3 shadow-inner">
+              <div className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-white px-4 py-2 text-xs text-slate-500">
+                  <span className="font-mono truncate text-[11px]">/event/{event.slug}</span>
+                  <span className="shrink-0 font-semibold text-[#2563EB]">Live Preview</span>
                 </div>
-                <span className="shrink-0 font-semibold text-[#1D4ED8]">Live Preview</span>
-              </div>
-              <div className="xl:max-h-[78vh] xl:overflow-y-auto">
-                <div className={previewDevice === 'mobile' ? 'mx-auto max-w-[390px] border-x border-slate-200' : ''}>
-                  <EventLandingRenderer
-                    event={previewEvent}
-                    landingPage={config}
-                    formFields={formFields}
-                    ticketCategories={ticketCategories}
-                    registrationState={{isOpen: true, closedReason: ''}}
-                    isPreview
-                  />
+                <div className="xl:max-h-[76vh] xl:overflow-y-auto">
+                  <div className={previewDevice === 'mobile' ? 'mx-auto max-w-[390px] border-x border-slate-200' : ''}>
+                    <EventLandingRenderer
+                      event={previewEvent}
+                      landingPage={config}
+                      formFields={formFields}
+                      ticketCategories={ticketCategories}
+                      registrationState={{isOpen: true, closedReason: ''}}
+                      isPreview
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* COLUMN 3: Right Sidebar — Section & Theme Customization */}
-          <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3">
+          <aside
+            className={`${
+              mobilePane === 'customize' ? 'block' : 'hidden xl:block'
+            } rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 xl:col-span-3`}
+          >
             {/* Inspector Mode Switch */}
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
               <button
@@ -500,29 +564,50 @@ export function LandingPageBuilder({
             {inspectorTab === 'theme' ? (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Page Template</label>
-                  <div className="mt-2 space-y-2">
+                  <label className="block text-xs font-semibold text-slate-700">Theme &amp; Layout</label>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
                     {[
-                      {id: 'editorial-summit', label: 'Editorial Summit', desc: 'Split hero + full-width sections'},
-                      {id: 'modern-grid', label: 'Modern Grid', desc: 'Sticky form sidebar layout'},
-                      {id: 'minimal-spotlight', label: 'Minimal Spotlight', desc: 'Centered focus layout'},
-                    ].map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() =>
-                          setConfig((prev) => ({...prev, templateId: tpl.id as LandingTemplateId}))
-                        }
-                        className={`w-full rounded-xl border p-2.5 text-left transition-colors cursor-pointer ${
-                          config.templateId === tpl.id
-                            ? 'border-[#1D4ED8] bg-blue-50/70 text-[#1D4ED8]'
-                            : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="text-xs font-bold">{tpl.label}</div>
-                        <div className="mt-0.5 text-[11px] opacity-80">{tpl.desc}</div>
-                      </button>
-                    ))}
+                      {
+                        id: 'editorial-summit',
+                        label: 'Summit',
+                        previewBg: 'bg-[#0B1528]',
+                        previewBar: 'bg-[#2563EB]',
+                      },
+                      {
+                        id: 'modern-grid',
+                        label: 'Split Grid',
+                        previewBg: 'bg-slate-100',
+                        previewBar: 'bg-[#0B1528]',
+                      },
+                      {
+                        id: 'minimal-spotlight',
+                        label: 'Minimal',
+                        previewBg: 'bg-white border border-slate-200',
+                        previewBar: 'bg-slate-800',
+                      },
+                    ].map((tpl) => {
+                      const active = config.templateId === tpl.id;
+                      return (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() =>
+                            setConfig((prev) => ({...prev, templateId: tpl.id as LandingTemplateId}))
+                          }
+                          className={`rounded-xl border p-2 text-center transition-all cursor-pointer ${
+                            active
+                              ? 'border-[#2563EB] bg-blue-50/70 ring-1 ring-[#2563EB]/30'
+                              : 'border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className={`h-9 w-full rounded-lg p-1.5 ${tpl.previewBg}`}>
+                            <div className={`h-2 w-2/3 rounded-xs ${tpl.previewBar}`} />
+                            <div className="mt-1.5 h-1.5 w-1/2 rounded-xs bg-white/40" />
+                          </div>
+                          <div className="mt-1.5 text-[11px] font-semibold text-[#0B1528]">{tpl.label}</div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1346,6 +1431,7 @@ export function LandingPageBuilder({
               </div>
             )}
           </aside>
+        </div>
         </div>
       )}
     </div>

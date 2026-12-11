@@ -396,41 +396,41 @@ export function EventManageView({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
                 {event.status === 'published' && (
                   <button
                     type="button"
                     onClick={() => onNavigate(`/event/${event.slug}`)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    View Public Page
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">View Public Page</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={() => setTab('details')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
-                  Edit Event
+                  <Pencil className="h-3.5 w-3.5 shrink-0" />
+                  <span>Edit Event</span>
                 </button>
 
                 <a
                   href={`/api/events/${event.id}/registrations/export`}
                   download
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  Export CSV
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span>Export CSV</span>
                 </a>
 
                 {event.status === 'draft' || event.status === 'closed' ? (
                   <button
                     type="button"
                     onClick={() => changeStatus('published')}
-                    className="rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] shadow-xs cursor-pointer"
+                    className="col-span-2 sm:col-span-1 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] shadow-xs cursor-pointer"
                   >
                     Publish Event
                   </button>
@@ -439,14 +439,14 @@ export function EventManageView({
                     <button
                       type="button"
                       onClick={() => changeStatus('closed')}
-                      className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                      className="rounded-xl border border-amber-200 bg-amber-50 px-3 sm:px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
                     >
-                      Close Registrations
+                      Close Regs
                     </button>
                     <button
                       type="button"
                       onClick={() => changeStatus('draft')}
-                      className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="rounded-xl border border-slate-200 bg-white px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                     >
                       Unpublish
                     </button>
@@ -456,7 +456,7 @@ export function EventManageView({
             </div>
 
             {/* Underline Navigation Tabs */}
-            <nav className="mt-5 flex gap-6 overflow-x-auto border-t border-slate-100 pt-3 text-xs font-semibold">
+            <nav className="mt-5 flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-t border-slate-100 pt-3 text-xs font-semibold">
               {(
                 [
                   {id: 'overview', label: 'Overview'},
@@ -472,9 +472,9 @@ export function EventManageView({
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`whitespace-nowrap pb-2 border-b-2 transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap pb-2 border-b-2 transition-colors cursor-pointer shrink-0 ${
                     tab === item.id
-                      ? 'border-[#1D4ED8] text-[#1D4ED8]'
+                      ? 'border-[#2563EB] text-[#2563EB]'
                       : 'border-transparent text-slate-500 hover:text-[#0B1528]'
                   }`}
                 >
@@ -500,83 +500,112 @@ export function EventManageView({
 
           {tab === 'overview' && (
             <div className="space-y-6">
-              {/* KPI Stat Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">Total Registrations</span>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]">
-                      <Users className="h-4 w-4" />
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-baseline gap-2.5">
-                    <p className="font-mono text-3xl font-bold text-[#0B1528] tabular-nums">
-                      {totalRegs}
-                    </p>
-                    <span className="text-xs font-semibold text-emerald-700 tabular-nums">
-                      {fillPercent}% filled
-                    </span>
+              {/* Top Row: KPI Stat Cards + Ticket Categories Overview */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
+                <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-3">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB]">
+                    <Users className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">Total Registrations</p>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <p className="font-mono text-3xl font-bold text-[#0B1528] tabular-nums">
+                        {totalRegs}
+                      </p>
+                      <span className="text-xs font-semibold text-emerald-700 tabular-nums">
+                        {fillPercent}%
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">Seats Remaining</span>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#4338CA]">
-                      <Ticket className="h-4 w-4" />
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB]">
+                      <Ticket className="h-5 w-5" />
                     </span>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500">Seats Remaining</p>
+                      <div className="mt-1 flex items-baseline gap-1.5">
+                        <p className="font-mono text-3xl font-bold text-[#0B1528] tabular-nums">
+                          {remainingSeats}
+                        </p>
+                        <span className="font-mono text-sm font-semibold text-slate-400 tabular-nums">
+                          / {maxCap}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-3 flex items-baseline gap-1.5">
-                    <p className="font-mono text-3xl font-bold text-[#0B1528] tabular-nums">
-                      {remainingSeats}
-                    </p>
-                    <span className="font-mono text-sm font-semibold text-slate-400 tabular-nums">
-                      / {maxCap}
-                    </span>
-                  </div>
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-[#1D4ED8] transition-all"
+                      className="h-full rounded-full bg-[#2563EB] transition-all"
                       style={{width: `${fillPercent}%`}}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">Ticket Categories</span>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                      <TrendingUp className="h-4 w-4" />
-                    </span>
+                {/* Ticket Categories Progress Breakdown */}
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] sm:col-span-2 xl:col-span-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-sm font-bold text-[#0B1528]">
+                      Ticket Categories ({ticketCategories.length})
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab('tickets')}
+                      className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                    >
+                      Manage Tiers →
+                    </button>
                   </div>
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <p className="font-mono text-3xl font-bold text-[#0B1528] tabular-nums">
-                      {ticketCategories.length}
-                    </p>
-                    <span className="text-xs text-slate-500">Free tiers active</span>
+
+                  <div className="mt-3 space-y-2.5">
+                    {ticketCategories.slice(0, 3).map((cat) => {
+                      const pct =
+                        cat.quantity > 0
+                          ? Math.min(100, Math.round((cat.registeredCount / cat.quantity) * 100))
+                          : 0;
+                      const left = Math.max(0, cat.quantity - cat.registeredCount);
+                      return (
+                        <div key={cat.id}>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-semibold text-[#0B1528] truncate">{cat.name}</span>
+                            <span className="font-mono text-[11px] text-slate-600 tabular-nums shrink-0">
+                              {cat.registeredCount}/{cat.quantity} ({left} left)
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className="h-full rounded-full bg-[#2563EB]"
+                              style={{width: `${pct}%`}}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
+                </section>
               </div>
 
-              {/* Analytics Charts + Category Capacity */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Bottom 2-Column Row: Registrations Over Time + Participants Table */}
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
                 {/* Registrations Over Time SVG Area Chart */}
-                <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs lg:col-span-7">
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="font-display text-base font-bold text-[#0B1528]">
                         Registrations Over Time
                       </h2>
                       <p className="text-xs text-slate-500">
-                        Daily registration velocity across all free ticket categories
+                        Daily sign-up trend across all free ticket tiers
                       </p>
                     </div>
                     {activePoint && timeline.length > 0 && (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-right">
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-right shadow-2xs">
                         <p className="font-mono text-[11px] text-slate-500 tabular-nums">
                           {activePoint.day === 'Start' ? 'Baseline' : activePoint.day}
                         </p>
-                        <p className="text-xs font-bold text-[#1D4ED8] tabular-nums">
+                        <p className="text-xs font-bold text-[#2563EB] tabular-nums">
                           {activePoint.count} {activePoint.count === 1 ? 'registration' : 'registrations'}
                         </p>
                       </div>
@@ -599,12 +628,11 @@ export function EventManageView({
                       >
                         <defs>
                           <linearGradient id="esRegAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0.22" />
-                            <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0.01" />
+                            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
+                            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
                           </linearGradient>
                         </defs>
 
-                        {/* Horizontal subtle grid lines */}
                         {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
                           const y = padY + plotH * (1 - ratio);
                           return (
@@ -621,20 +649,17 @@ export function EventManageView({
                           );
                         })}
 
-                        {/* Area Fill */}
                         <path d={areaPath} fill="url(#esRegAreaGrad)" />
 
-                        {/* Main Line */}
                         <path
                           d={linePath}
                           fill="none"
-                          stroke="#1D4ED8"
+                          stroke="#2563EB"
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
 
-                        {/* Data Nodes */}
                         {coords.map((pt, idx) => {
                           const isHovered =
                             hoveredTimelineIndex === idx ||
@@ -651,8 +676,8 @@ export function EventManageView({
                                 cx={pt.x}
                                 cy={pt.y}
                                 r={isHovered ? 5.5 : 4}
-                                fill={isHovered ? '#1D4ED8' : '#FFFFFF'}
-                                stroke="#1D4ED8"
+                                fill={isHovered ? '#2563EB' : '#FFFFFF'}
+                                stroke="#2563EB"
                                 strokeWidth="2.5"
                               />
                               <text
@@ -671,146 +696,101 @@ export function EventManageView({
                   )}
                 </section>
 
-                {/* Ticket Categories Progress Breakdown */}
-                <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs lg:col-span-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-base font-bold text-[#0B1528]">
-                      Ticket Categories
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setTab('tickets')}
-                      className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
-                    >
-                      Manage Tiers
-                    </button>
+                {/* Participants Inline Table Card */}
+                <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 px-4 sm:px-5 py-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-display text-base font-bold text-[#0B1528]">Participants</h2>
+                      <button
+                        type="button"
+                        onClick={() => setTab('participants')}
+                        className="sm:hidden text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                      >
+                        Full View
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 flex-1 sm:justify-end">
+                      <div className="relative flex-1 min-w-[140px] sm:max-w-[200px]">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="text"
+                          value={searchQ}
+                          onChange={(e) => setSearchQ(e.target.value)}
+                          placeholder="Search name or email..."
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                      <select
+                        value={filterCat}
+                        onChange={(e) => setFilterCat(e.target.value)}
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#2563EB] focus:outline-none"
+                      >
+                        <option value="">All Tiers</option>
+                        {ticketCategories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setTab('participants')}
+                        className="hidden sm:inline text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer shrink-0"
+                      >
+                        Full View
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="mt-5 space-y-4">
-                    {ticketCategories.map((cat) => {
-                      const pct =
-                        cat.quantity > 0
-                          ? Math.min(100, Math.round((cat.registeredCount / cat.quantity) * 100))
-                          : 0;
-                      const left = Math.max(0, cat.quantity - cat.registeredCount);
-                      return (
-                        <div key={cat.id} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-[#0B1528]">{cat.name}</span>
-                            <span className="font-mono text-slate-600 tabular-nums">
-                              {cat.registeredCount} / {cat.quantity} ({left} left)
-                            </span>
-                          </div>
-                          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
-                            <div
-                              className="h-full rounded-full bg-[#1D4ED8] transition-all"
-                              style={{width: `${pct}%`}}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  {participants.length === 0 ? (
+                    <div className="p-10 text-center text-xs text-slate-500">
+                      No matching participants yet.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">
+                            <th className="px-4 py-3 font-semibold">#</th>
+                            <th className="px-3 py-3 font-semibold">Name</th>
+                            <th className="px-3 py-3 font-semibold">Email</th>
+                            <th className="px-3 py-3 font-semibold">Ticket Type</th>
+                            <th className="px-4 py-3 font-semibold text-right">Registered</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {participants.slice(0, 6).map((p, idx) => (
+                            <tr
+                              key={p.id}
+                              onClick={() => {
+                                setSelectedParticipant(p);
+                                setTab('participants');
+                              }}
+                              className="cursor-pointer hover:bg-slate-50 transition-colors"
+                            >
+                              <td className="px-4 py-3 font-mono text-slate-400 tabular-nums">
+                                {idx + 1}
+                              </td>
+                              <td className="px-3 py-3 font-semibold text-[#0B1528] whitespace-nowrap">
+                                {p.participantName}
+                              </td>
+                              <td className="px-3 py-3 text-slate-500 max-w-[150px] truncate">
+                                {p.participantEmail}
+                              </td>
+                              <td className="px-3 py-3 font-medium text-[#2563EB] whitespace-nowrap">
+                                {p.ticketCategoryName}
+                              </td>
+                              <td className="px-4 py-3 text-right font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
+                                {formatDateTime(p.createdAt)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </section>
               </div>
-
-              {/* Participants Table Preview in Overview */}
-              <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                  <div>
-                    <h2 className="font-display text-base font-bold text-[#0B1528]">Participants</h2>
-                    <p className="text-xs text-slate-500">
-                      Search attendees, filter by ticket category or registration date, or inspect full submissions
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                    <div className="relative flex-1 min-w-[200px] lg:w-56">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        value={searchQ}
-                        onChange={(e) => setSearchQ(e.target.value)}
-                        placeholder="Search name, email, phone..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                    <select
-                      value={filterCat}
-                      onChange={(e) => setFilterCat(e.target.value)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 focus:border-[#1D4ED8] focus:outline-none"
-                    >
-                      <option value="">All Tickets</option>
-                      {ticketCategories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="date"
-                      value={filterDate}
-                      onChange={(e) => setFilterDate(e.target.value)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 focus:border-[#1D4ED8] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setTab('participants')}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] hover:bg-slate-50 cursor-pointer"
-                    >
-                      Open Full Table
-                    </button>
-                  </div>
-                </div>
-
-                {participants.length === 0 ? (
-                  <div className="p-10 text-center text-xs text-slate-500">
-                    No matching participants yet.
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">
-                          <th className="px-6 py-3 font-semibold">#</th>
-                          <th className="px-4 py-3 font-semibold">Participant</th>
-                          <th className="px-4 py-3 font-semibold">Phone</th>
-                          <th className="px-4 py-3 font-semibold">Ticket Type</th>
-                          <th className="px-6 py-3 font-semibold text-right">Registered On</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {participants.slice(0, 8).map((p, idx) => (
-                          <tr
-                            key={p.id}
-                            onClick={() => {
-                              setSelectedParticipant(p);
-                              setTab('participants');
-                            }}
-                            className="cursor-pointer hover:bg-slate-50 transition-colors"
-                          >
-                            <td className="px-6 py-3.5 font-mono text-slate-400 tabular-nums">
-                              {idx + 1}
-                            </td>
-                            <td className="px-4 py-3.5">
-                              <div className="font-semibold text-[#0B1528]">{p.participantName}</div>
-                              <div className="text-slate-500">{p.participantEmail}</div>
-                            </td>
-                            <td className="px-4 py-3.5 font-mono text-slate-600 tabular-nums">
-                              {p.participantPhone}
-                            </td>
-                            <td className="px-4 py-3.5 font-medium text-[#1D4ED8]">
-                              {p.ticketCategoryName}
-                            </td>
-                            <td className="px-6 py-3.5 text-right font-mono text-slate-500 tabular-nums">
-                              {formatDateTime(p.createdAt)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
 
               {/* Event Lifecycle Controls */}
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
@@ -1120,12 +1100,16 @@ export function EventManageView({
                   onChange={(e) => setEditDetails({...editDetails, category: e.target.value})}
                   className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
                 >
-                  <option>Technology &amp; Engineering</option>
-                  <option>Design &amp; Product</option>
-                  <option>Workshop</option>
-                  <option>Hackathon</option>
-                  <option>Business &amp; Leadership</option>
-                  <option>Community Meetup</option>
+                  <option value="Tech">Tech</option>
+                  <option value="Business">Business</option>
+                  <option value="Design">Design</option>
+                  <option value="Education">Education</option>
+                  <option value="Health">Health</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Workshop">Workshop</option>
+                  {!['Tech', 'Business', 'Design', 'Education', 'Health', 'Entertainment', 'Workshop'].includes(
+                    editDetails.category
+                  ) && <option value={editDetails.category}>{editDetails.category}</option>}
                 </select>
               </div>
 

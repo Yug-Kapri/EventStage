@@ -159,24 +159,24 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
       {/* Workspace Main Viewport */}
       <div className="flex-1 min-w-0">
         {/* Top Utility Header */}
-        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-8 py-3.5">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <div className="relative w-full sm:w-80">
+        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-8 py-3">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 sm:gap-3">
+            <div className="relative flex-1 sm:max-w-xs md:max-w-sm">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
-                placeholder="Search your events or registrations..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pl-10 pr-4 text-xs text-slate-900 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+                placeholder="Search events or attendees..."
+                className="w-full rounded-full border border-slate-200 bg-[#F8FAFC] py-2 pl-10 pr-4 text-xs text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-3 ml-auto">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => onNavigate('/events/new')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1E40AF] transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap min-h-[36px]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Create New Event
@@ -186,12 +186,12 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                 type="button"
                 onClick={() => setNav('profile')}
                 title="Organization profile & settings"
-                className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0B1528] font-display text-[11px] font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1528] font-display text-[11px] font-bold text-white">
                   {currentOrgName.slice(0, 2).toUpperCase()}
                 </span>
-                <span className="max-w-[120px] truncate">{currentOrgName}</span>
+                <span className="hidden sm:inline max-w-[120px] truncate">{currentOrgName}</span>
               </button>
             </div>
           </div>
@@ -363,7 +363,7 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
           ) : (
             <div className="space-y-8">
               {/* Welcome Header */}
-              <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1528]">
                     {nav === 'events' ? 'My Events' : `Welcome back, ${currentOrgName}`}
@@ -371,85 +371,109 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                   <p className="mt-1 text-sm text-slate-600">
                     {nav === 'events'
                       ? 'Manage landing pages, registration forms, ticket capacities, and attendee rosters.'
-                      : 'Here is a real-time overview of your events, capacity utilization, and latest attendee sign-ups.'}
+                      : "Here's what's happening with your events."}
                   </p>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/events/new')}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="h-4 w-4" />
+                  Create New Event
+                </button>
               </div>
 
               {nav === 'overview' && (
                 <>
-                  {/* KPI Cards + Performance Chart */}
+                  {/* 3-Card KPI Row matching Screen 2 (Total Events, Active Events, Total Registrations + Performance Trend) */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-3">
-                      <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-3">
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB]">
+                        <Calendar className="h-5 w-5" />
+                      </span>
+                      <div>
                         <p className="text-xs font-medium text-slate-500">Total Events</p>
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]">
-                          <Calendar className="h-4 w-4" />
-                        </span>
+                        <p className="mt-0.5 font-display text-3xl font-bold text-[#0B1528] tabular-nums">
+                          {data?.stats.totalEvents ?? 0}
+                        </p>
                       </div>
-                      <p className="mt-3 font-display text-3xl font-bold text-[#0B1528] tabular-nums">
-                        {data?.stats.totalEvents ?? 0}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">Created in your workspace</p>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-3">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium text-slate-500">Active Published</p>
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                          <ExternalLink className="h-4 w-4" />
-                        </span>
+                    <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] xl:col-span-3">
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB]">
+                        <ExternalLink className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">Active Events</p>
+                        <p className="mt-0.5 font-display text-3xl font-bold text-[#0B1528] tabular-nums">
+                          {data?.stats.activeEvents ?? 0}
+                        </p>
                       </div>
-                      <p className="mt-3 font-display text-3xl font-bold text-emerald-700 tabular-nums">
-                        {data?.stats.activeEvents ?? 0}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">Live public registration pages</p>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] xl:col-span-3">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium text-slate-500">Total Registrations</p>
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-[#4338CA]">
-                          <Users className="h-4 w-4" />
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_6px_rgba(11,21,40,0.03)] sm:col-span-2 xl:col-span-6">
+                      <div className="flex items-center gap-4 shrink-0">
+                        <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[#2563EB]">
+                          <Users className="h-5 w-5" />
                         </span>
-                      </div>
-                      <p className="mt-3 font-display text-3xl font-bold text-[#0B1528] tabular-nums">
-                        {data?.stats.totalRegistrations ?? 0}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">Confirmed free attendees</p>
-                    </div>
-
-                    {/* Event Performance Mini Bar Chart */}
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:col-span-2 xl:col-span-3">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium text-slate-500">Event Performance</p>
-                        <BarChart3 className="h-4 w-4 text-slate-400" />
-                      </div>
-                      {chartEvents.length === 0 ? (
-                        <p className="mt-6 text-xs text-slate-400">No events yet to chart.</p>
-                      ) : (
-                        <div className="mt-4 flex h-16 items-end gap-2">
-                          {chartEvents.map((ev) => {
-                            const count = ev.totalRegistrations ?? 0;
-                            const heightPct = Math.max(18, Math.round((count / maxChartRegs) * 100));
-                            return (
-                              <button
-                                key={ev.id}
-                                type="button"
-                                onClick={() => onNavigate(`/events/${ev.id}/manage`)}
-                                title={`${ev.name}: ${count} registrations`}
-                                className="group flex flex-1 flex-col items-center gap-1 h-full justify-end cursor-pointer"
-                              >
-                                <div
-                                  className="w-full rounded-t-md bg-[#1D4ED8]/80 group-hover:bg-[#1D4ED8] transition-colors"
-                                  style={{height: `${heightPct}%`}}
-                                />
-                              </button>
-                            );
-                          })}
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Total Registrations</p>
+                          <p className="mt-0.5 font-display text-3xl font-bold text-[#0B1528] tabular-nums">
+                            {data?.stats.totalRegistrations ?? 0}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-slate-400">Across published &amp; closed events</p>
                         </div>
-                      )}
-                      <p className="mt-2 text-[11px] text-slate-500">Registrations per event</p>
+                      </div>
+
+                      <div className="w-full sm:w-44 md:w-52 shrink-0">
+                        <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                          <span>Activity</span>
+                          <BarChart3 className="h-3.5 w-3.5" />
+                        </div>
+                        {chartEvents.length === 0 ? (
+                          <p className="text-xs text-slate-400">No events yet</p>
+                        ) : (
+                          (() => {
+                            const pts =
+                              chartEvents.length === 1
+                                ? [{name: 'Start', totalRegistrations: 0}, ...chartEvents]
+                                : chartEvents;
+                            const w = 210;
+                            const h = 52;
+                            const coords = pts.map((ev, idx) => {
+                              const count = ev.totalRegistrations ?? 0;
+                              const x = (idx / Math.max(1, pts.length - 1)) * (w - 10) + 5;
+                              const y = h - 6 - (count / maxChartRegs) * (h - 14);
+                              return {x, y};
+                            });
+                            const line = coords
+                              .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+                              .join(' ');
+                            const area = `${line} L ${coords[coords.length - 1].x.toFixed(1)} ${h} L ${coords[0].x.toFixed(1)} ${h} Z`;
+                            return (
+                              <svg viewBox={`0 0 ${w} ${h}`} className="h-13 w-full overflow-visible">
+                                <defs>
+                                  <linearGradient id="esDashSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.26" />
+                                    <stop offset="100%" stopColor="#2563EB" stopOpacity="0.02" />
+                                  </linearGradient>
+                                </defs>
+                                <path d={area} fill="url(#esDashSparkGrad)" />
+                                <path
+                                  d={line}
+                                  fill="none"
+                                  stroke="#2563EB"
+                                  strokeWidth="2.4"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            );
+                          })()
+                        )}
+                      </div>
                     </div>
                   </div>
                 </>
@@ -461,13 +485,13 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                 <section
                   className={`${
                     nav === 'events' ? 'xl:col-span-12' : 'xl:col-span-7'
-                  } rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden`}
+                  } rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_6px_rgba(11,21,40,0.03)] overflow-hidden`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 sm:px-5 py-4">
                     <h2 className="font-display text-base font-bold text-[#0B1528]">
                       {nav === 'events' ? 'All Organization Events' : 'Upcoming & Past Events'}
                     </h2>
-                    <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
+                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-xl bg-slate-100 p-1 max-w-full">
                       {(['upcoming', 'past', 'all'] as const).map((f) => (
                         <button
                           key={f}
@@ -501,7 +525,7 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                       <button
                         type="button"
                         onClick={() => onNavigate('/events/new')}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] cursor-pointer"
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Create Event
@@ -516,7 +540,7 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                         return (
                           <div
                             key={evt.id}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50/70 transition-colors"
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-4 hover:bg-slate-50/70 transition-colors"
                           >
                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
                               {evt.bannerUrl && (
@@ -524,7 +548,7 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                                   src={evt.bannerUrl}
                                   alt={evt.name}
                                   referrerPolicy="no-referrer"
-                                  className="hidden sm:block h-13 w-20 shrink-0 rounded-xl border border-slate-200 object-cover"
+                                  className="h-12 w-16 sm:h-13 sm:w-20 shrink-0 rounded-xl border border-slate-200 object-cover"
                                 />
                               )}
                               <div className="min-w-0 flex-1">
@@ -556,13 +580,13 @@ export function OrgDashboard({session, onNavigate, onSessionUpdate}: OrgDashboar
                               </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-2 sm:pt-0 border-t border-slate-100 sm:border-t-0">
+                            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto pt-2.5 sm:pt-0 border-t border-slate-100 sm:border-t-0">
                               <div className="w-28">
                                 <p className="font-mono text-xs font-semibold text-[#0B1528] tabular-nums">
                                   {regs} / {evt.maxCapacity} seats
                                 </p>
                                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                  <div className="h-full bg-[#1D4ED8]" style={{width: `${pct}%`}} />
+                                  <div className="h-full bg-[#2563EB]" style={{width: `${pct}%`}} />
                                 </div>
                               </div>
 

@@ -211,10 +211,46 @@ export function EventLandingRenderer({
         </h2>
 
         {sec.type === 'about' && (
-          <div className="mt-4 max-w-3xl space-y-5 text-base leading-relaxed opacity-90">
-            <p className="whitespace-pre-line">{sec.data.body || event.description}</p>
+          <div className="mt-4 space-y-5">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start">
+              <div
+                className={`${
+                  event.bannerUrl || event.galleryUrls.length > 0 ? 'md:col-span-8' : 'md:col-span-12 max-w-3xl'
+                } text-sm sm:text-base leading-relaxed opacity-90`}
+              >
+                <p className="whitespace-pre-line">{sec.data.body || event.description}</p>
+              </div>
+              {(event.bannerUrl || event.galleryUrls[0]) && (
+                <div className="md:col-span-4 overflow-hidden rounded-xl border border-black/10 bg-slate-100 shadow-xs">
+                  <img
+                    src={event.bannerUrl || event.galleryUrls[0]}
+                    alt={`${event.name} highlight`}
+                    referrerPolicy="no-referrer"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+            {event.galleryUrls.length >= 2 && (
+              <div
+                className={`grid grid-cols-1 gap-4 pt-1 ${
+                  event.galleryUrls.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'
+                }`}
+              >
+                {event.galleryUrls.map((url, idx) => (
+                  <div key={idx} className="overflow-hidden rounded-xl border border-black/10 bg-slate-100 shadow-xs">
+                    <img
+                      src={url}
+                      alt={`${event.name} gallery ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
             {embedVideoUrl ? (
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-black/10 bg-black">
+              <div className="aspect-video w-full overflow-hidden rounded-xl border border-black/10 bg-black">
                 <iframe
                   src={embedVideoUrl}
                   title="Event Promotional Video"
@@ -595,115 +631,195 @@ export function EventLandingRenderer({
       className="min-h-screen overflow-x-hidden"
     >
       {/* Hero Banner Header */}
-      <header className="border-b border-black/10">
-        <div
-          className={`mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 ${
-            isCenteredMinimal ? 'text-center' : ''
-          }`}
-        >
-          <div
-            className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium opacity-75 ${
-              isCenteredMinimal ? 'justify-center' : ''
-            }`}
-          >
-            {event.logoUrl && (
-              <img
-                src={event.logoUrl}
-                alt={event.organizerName}
-                referrerPolicy="no-referrer"
-                className="h-7 w-7 rounded object-cover border border-black/10"
-              />
-            )}
-            <span>{event.organizerName}</span>
-            <span aria-hidden="true">·</span>
-            <span>{event.category}</span>
-            <span aria-hidden="true">·</span>
-            <span className="capitalize">{event.mode}</span>
-          </div>
+      {templateId === 'editorial-summit' ? (
+        <header className="relative overflow-hidden bg-[#0B1528] text-white">
+          {event.bannerUrl && (
+            <img
+              src={event.bannerUrl}
+              alt={event.name}
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover opacity-55"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1528]/95 via-[#0B1528]/80 to-[#1E3A8A]/45" />
 
-          <div
-            className={`mt-6 grid grid-cols-1 gap-10 ${
-              isCenteredMinimal ? '' : 'lg:grid-cols-12 lg:items-center'
-            }`}
-          >
-            <div className={isCenteredMinimal ? 'mx-auto max-w-3xl' : 'lg:col-span-6'}>
+          <div className="relative mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-blue-200">
+              {event.logoUrl && (
+                <img
+                  src={event.logoUrl}
+                  alt={event.organizerName}
+                  referrerPolicy="no-referrer"
+                  className="h-6 w-6 rounded-md object-cover border border-white/20"
+                />
+              )}
+              <span className="font-semibold text-white">{event.organizerName}</span>
+              <span aria-hidden="true">·</span>
+              <span>{event.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="capitalize">{event.mode}</span>
+            </div>
+
+            <div className="mt-4 max-w-3xl">
               <h1
-                className="text-3xl font-bold tracking-tight sm:text-5xl"
-                style={{
-                  fontFamily: headingFontStyle,
-                  color: theme.primaryColor,
-                  textWrap: 'balance',
-                }}
+                className="text-3xl font-bold tracking-tight text-white sm:text-5xl"
+                style={{fontFamily: headingFontStyle, textWrap: 'balance'}}
               >
                 {hero.headline || event.name}
               </h1>
-              <p className="mt-4 text-base leading-relaxed opacity-85">
+              <p className="mt-3.5 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-200">
                 {hero.subheadline || event.description}
               </p>
 
-              <div
-                className={`mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium ${
-                  isCenteredMinimal ? 'justify-center' : ''
-                }`}
-              >
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-200">
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Calendar className="h-4 w-4 opacity-70" />
+                  <Calendar className="h-4 w-4 text-blue-300" />
                   {formatEventDate(event.eventDate)} · {event.startTime} – {event.endTime}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 opacity-70" />
+                  <MapPin className="h-4 w-4 text-blue-300" />
                   {event.venue}
                 </span>
               </div>
 
               {hero.highlights && hero.highlights.length > 0 && (
-                <ul
-                  className={`mt-6 space-y-2 text-sm ${
-                    isCenteredMinimal ? 'inline-block text-left' : ''
-                  }`}
-                >
+                <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-100">
                   {hero.highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0"
-                        style={{color: theme.accentColor}}
-                      />
+                    <li key={i} className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-300" />
                       <span>{h}</span>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <div className="mt-7 sm:mt-8">
+              <div className="mt-7">
                 <a
                   href="#register-form"
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById('register-form')?.scrollIntoView({behavior: 'smooth'});
                   }}
-                  className="inline-block w-full sm:w-auto text-center px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+                  className="inline-block w-full sm:w-auto text-center px-6 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
                   style={{backgroundColor: theme.accentColor, borderRadius: buttonRadius}}
                 >
-                  {hero.ctaText || 'Register Free'}
+                  {hero.ctaText || 'Register Now'} →
                 </a>
               </div>
             </div>
+          </div>
+        </header>
+      ) : (
+        <header className="border-b border-black/10">
+          <div
+            className={`mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 ${
+              isCenteredMinimal ? 'text-center' : ''
+            }`}
+          >
+            <div
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium opacity-75 ${
+                isCenteredMinimal ? 'justify-center' : ''
+              }`}
+            >
+              {event.logoUrl && (
+                <img
+                  src={event.logoUrl}
+                  alt={event.organizerName}
+                  referrerPolicy="no-referrer"
+                  className="h-7 w-7 rounded object-cover border border-black/10"
+                />
+              )}
+              <span>{event.organizerName}</span>
+              <span aria-hidden="true">·</span>
+              <span>{event.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="capitalize">{event.mode}</span>
+            </div>
 
-            {event.bannerUrl && (
-              <div className={isCenteredMinimal ? 'mx-auto w-full max-w-4xl' : 'lg:col-span-6'}>
-                <div className="aspect-[16/9] overflow-hidden rounded-xl border border-black/10 bg-slate-100">
-                  <img
-                    src={event.bannerUrl}
-                    alt={event.name}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
+            <div
+              className={`mt-6 grid grid-cols-1 gap-10 ${
+                isCenteredMinimal ? '' : 'lg:grid-cols-12 lg:items-center'
+              }`}
+            >
+              <div className={isCenteredMinimal ? 'mx-auto max-w-3xl' : 'lg:col-span-6'}>
+                <h1
+                  className="text-3xl font-bold tracking-tight sm:text-5xl"
+                  style={{
+                    fontFamily: headingFontStyle,
+                    color: theme.primaryColor,
+                    textWrap: 'balance',
+                  }}
+                >
+                  {hero.headline || event.name}
+                </h1>
+                <p className="mt-4 text-base leading-relaxed opacity-85">
+                  {hero.subheadline || event.description}
+                </p>
+
+                <div
+                  className={`mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium ${
+                    isCenteredMinimal ? 'justify-center' : ''
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <Calendar className="h-4 w-4 opacity-70" />
+                    {formatEventDate(event.eventDate)} · {event.startTime} – {event.endTime}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 opacity-70" />
+                    {event.venue}
+                  </span>
+                </div>
+
+                {hero.highlights && hero.highlights.length > 0 && (
+                  <ul
+                    className={`mt-6 space-y-2 text-sm ${
+                      isCenteredMinimal ? 'inline-block text-left' : ''
+                    }`}
+                  >
+                    {hero.highlights.map((h, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          style={{color: theme.accentColor}}
+                        />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="mt-7 sm:mt-8">
+                  <a
+                    href="#register-form"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('register-form')?.scrollIntoView({behavior: 'smooth'});
+                    }}
+                    className="inline-block w-full sm:w-auto text-center px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+                    style={{backgroundColor: theme.accentColor, borderRadius: buttonRadius}}
+                  >
+                    {hero.ctaText || 'Register Free'}
+                  </a>
                 </div>
               </div>
-            )}
+
+              {event.bannerUrl && (
+                <div className={isCenteredMinimal ? 'mx-auto w-full max-w-4xl' : 'lg:col-span-6'}>
+                  <div className="aspect-[16/9] overflow-hidden rounded-xl border border-black/10 bg-slate-100">
+                    <img
+                      src={event.bannerUrl}
+                      alt={event.name}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Section Anchor Navigation */}
       {visibleSections.length > 0 && (
